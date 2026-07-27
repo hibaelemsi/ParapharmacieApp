@@ -1,0 +1,201 @@
+﻿@{
+    ViewData["Title"] = "Dashboard Administrateur";
+    var produitsRupture = (List<ParapharmacieApp.Models.Produit>)ViewBag.ProduitsRupture;
+    var produitsStockFaible = (List<ParapharmacieApp.Models.Produit>)ViewBag.ProduitsStockFaible;
+    int totalAlertes = ViewBag.TotalAlertes;
+}
+
+<div class="container mt-4">
+
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-speedometer2"></i> Tableau de Bord Administrateur
+    </h2>
+
+    <!-- ALERTES DE STOCK -->
+    @if (totalAlertes > 0)
+    {
+        <div class="alert alert-warning shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">⚠️ Alertes de Stock</h5>
+                    <p class="mb-0">
+                        @if (produitsRupture.Count > 0)
+                        {
+                            <span class="badge bg-danger me-2">@produitsRupture.Count en rupture</span>
+                        }
+                        @if (produitsStockFaible.Count > 0)
+                        {
+                            <span class="badge bg-warning text-dark">@produitsStockFaible.Count stock faible</span>
+                        }
+                    </p>
+                </div>
+                <a href="/Produits/Stock?filter=rupture" class="btn btn-warning ms-auto">
+                    <i class="bi bi-arrow-right"></i> Gérer les stocks
+                </a>
+            </div>
+        </div>
+
+        <!-- DÉTAIL DES PRODUITS EN ALERTE -->
+        <div class="row mb-4">
+            @if (produitsRupture.Count > 0)
+            {
+                <div class="col-md-6">
+                    <div class="card border-danger shadow-sm">
+                        <div class="card-header bg-danger text-white">
+                            <i class="bi bi-x-circle"></i> Produits en Rupture (@produitsRupture.Count)
+                        </div>
+                        <ul class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                            @foreach (var p in produitsRupture.Take(5))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@p.Nom</strong>
+                                        <br><small class="text-muted">@p.Categorie?.Nom</small>
+                                    </div>
+                                    <span class="badge bg-danger rounded-pill">0</span>
+                                </li>
+                            }
+                            @if (produitsRupture.Count > 5)
+                            {
+                                <li class="list-group-item text-center">
+                                    <a href="/Produits/Stock?filter=rupture">Voir tous (+@(produitsRupture.Count - 5))</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+            
+            @if (produitsStockFaible.Count > 0)
+            {
+                <div class="col-md-6">
+                    <div class="card border-warning shadow-sm">
+                        <div class="card-header bg-warning text-dark">
+                            <i class="bi bi-exclamation-triangle"></i> Stock Faible (@produitsStockFaible.Count)
+                        </div>
+                        <ul class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                            @foreach (var p in produitsStockFaible.Take(5))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@p.Nom</strong>
+                                        <br><small class="text-muted">@p.Categorie?.Nom</small>
+                                    </div>
+                                    <span class="badge bg-warning text-dark rounded-pill">@p.QuantiteEnStock</span>
+                                </li>
+                            }
+                            @if (produitsStockFaible.Count > 5)
+                            {
+                                <li class="list-group-item text-center">
+                                    <a href="/Produits/Stock?filter=faible">Voir tous (+@(produitsStockFaible.Count - 5))</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Tous les stocks sont OK !</strong> Aucun produit en rupture ou à stock faible.
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <!-- CATÉGORIES -->
+		<div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title" style="color:#f3a6c8;">
+                        <i class="bi bi-tags"></i> Gestion des Catégories
+                    </h4>
+                    <p class="card-text">Ajouter ou supprimer des catégories de produits.</p>
+                    <a class="btn" style="background: linear-gradient(90deg,#f8c8dc,#f3a6c8); color: #fff; font-weight: bold; width:100%;" href="/Categories">
+                        <i class="bi bi-pencil-square"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUITS -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-primary">
+                        <i class="bi bi-box-seam"></i> Gestion des Produits
+                    </h4>
+                    <p class="card-text">Ajouter, modifier et supprimer des produits.</p>
+                    <a class="btn btn-primary w-100" href="/Produits">
+                        <i class="bi bi-pencil-square"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- STOCKS -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title" style="color: #28a745;">
+                        <i class="bi bi-clipboard-data"></i> Gestion des Stocks
+                    </h4>
+                    <p class="card-text">Suivre et ajuster les niveaux de stock.</p>
+                    <a class="btn btn-success w-100" href="/Produits/Stock">
+                        <i class="bi bi-box-seam"></i> Gérer les Stocks
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLIENTS -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-success">
+                        <i class="bi bi-people-fill"></i> Gestion des Clients
+                    </h4>
+                    <p class="card-text">Voir la liste et l'historique des achats.</p>
+                    <a class="btn btn-success w-100" href="/Clients">
+                        <i class="bi bi-person-lines-fill"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMMANDES FOURNISSEURS -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-warning">
+                        <i class="bi bi-truck"></i> Commandes Fournisseurs
+                    </h4>
+                    <p class="card-text">Créer et suivre les commandes fournisseurs.</p>
+                    <a class="btn btn-warning w-100" href="/Fournisseurs">
+                        <i class="bi bi-arrow-right-circle"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROMOTIONS -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-body">
+                    <h4 class="card-title text-danger">
+                        <i class="bi bi-percent"></i> Gestion des Promotions
+                    </h4>
+                    <p class="card-text">Créer et gérer les promotions et codes promo.</p>
+                    <a class="btn btn-danger w-100" href="/Promotions">
+                        <i class="bi bi-tags"></i> Gérer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

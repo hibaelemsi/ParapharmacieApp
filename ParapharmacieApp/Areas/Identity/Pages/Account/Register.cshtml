@@ -1,0 +1,96 @@
+﻿
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Créer un compte client";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f8c8dc 0%, #4ecdc4 100%);
+        min-height: 100vh;
+    }
+    .register-card {
+        max-width: 400px;
+        margin: 60px auto;
+        border: none;
+        border-radius: 1.5rem;
+        box-shadow: 0 8px 32px 0 rgba(76,205,196,0.2);
+        background: #fff;
+        padding: 2.5rem 2rem 2rem 2rem;
+    }
+    .register-logo {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #4ecdc4, #f8c8dc);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem auto;
+        font-size: 2.5rem;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(76,205,196,0.15);
+    }
+    .register-title {
+        color: #4ecdc4;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    .form-control:focus {
+        border-color: #4ecdc4;
+        box-shadow: 0 0 0 0.2rem rgba(76,205,196,.15);
+    }
+    .btn-para {
+        background: linear-gradient(135deg, #4ecdc4, #f8c8dc);
+        border: none;
+        color: #fff;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .btn-para:hover {
+        background: linear-gradient(135deg, #f8c8dc, #4ecdc4);
+        color: #fff;
+    }
+    .register-links a {
+        color: #4ecdc4;
+        text-decoration: none;
+    }
+    .register-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="register-card">
+    <div class="register-logo">
+        <i class="bi bi-person-plus"></i>
+    </div>
+    <h2 class="register-title">Créer un compte client</h2>
+    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+            <label asp-for="Input.Email">Email</label>
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Mot de passe" />
+            <label asp-for="Input.Password">Mot de passe</label>
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirmer le mot de passe" />
+            <label asp-for="Input.ConfirmPassword">Confirmer le mot de passe</label>
+            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+        </div>
+        <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-para mb-3">Créer mon compte</button>
+        <div class="register-links text-center">
+            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Déjà inscrit ? Se connecter</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,319 @@
+@model ParapharmacieApp.Models.Produit
+
+@{
+    ViewData["Title"] = Model.Nom;
+    var produitsSimilaires = ViewBag.ProduitsSimilaires as List<ParapharmacieApp.Models.Produit>;
+    var promotions = ViewBag.Promotions as Dictionary<int, ParapharmacieApp.Services.PromotionInfo> ?? new Dictionary<int, ParapharmacieApp.Services.PromotionInfo>();
+    var promoInfo = ViewBag.PromoInfo as ParapharmacieApp.Services.PromotionInfo;
+    bool isAuthenticated = ViewBag.IsAuthenticated;
+}
+
+<div class="container py-4">
+    <!-- FIL D'ARIANE -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Accueil</a></li>
+            @if (Model.Categorie != null)
+            {
+                <li class="breadcrumb-item"><a href="/?categoryId=@Model.CategorieId">@Model.Categorie.Nom</a></li>
+            }
+            <li class="breadcrumb-item active">@Model.Nom</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- IMAGE DU PRODUIT -->
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm position-relative">
+                <!-- BADGE PROMO SUR L'IMAGE -->
+                @if (promoInfo != null)
+                {
+                    <div class="promo-badge" style="top: 15px; left: 0;">
+                        -@promoInfo.PourcentageReduction%
+                    </div>
+                }
+                <div class="card-body text-center p-4">
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" class="img-fluid rounded" style="max-height: 400px; object-fit: contain;" alt="@Model.Nom">
+                    }
+                    else
+                    {
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                            <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- DÉTAILS DU PRODUIT -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Catégorie -->
+                    @if (Model.Categorie != null)
+                    {
+                        <a href="/?categoryId=@Model.CategorieId" class="badge bg-light text-dark text-decoration-none mb-2">
+                            <i class="bi bi-tag"></i> @Model.Categorie.Nom
+                        </a>
+                    }
+
+                    <!-- Nom du produit -->
+                    <h1 class="mb-3">@Model.Nom</h1>
+
+                    <!-- Référence -->
+                    @if (!string.IsNullOrEmpty(Model.Reference))
+                    {
+                        <p class="text-muted mb-3">
+                            <small>Réf: @Model.Reference</small>
+                        </p>
+                    }
+
+                    <!-- BADGE PROMOTION -->
+                    @if (promoInfo != null)
+                    {
+                        <div class="alert alert-danger mb-3 d-flex align-items-center">
+                            <i class="bi bi-fire fs-4 me-2"></i>
+                            <div>
+                                <strong>@promoInfo.Promotion.Nom</strong>
+                                <br>
+                                <small>Jusqu'au @promoInfo.Promotion.DateFin.ToString("dd/MM/yyyy")</small>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Prix -->
+                    <div class="mb-4">
+                        @if (promoInfo != null)
+                        {
+                            <span class="fs-4 text-muted text-decoration-line-through me-2">
+                                @promoInfo.PrixOriginal.ToString("N2") MAD
+                            </span>
+                            <span class="fs-2 fw-bold text-danger">
+                                @promoInfo.PrixPromo.ToString("N2") MAD
+                            </span>
+                            <div class="mt-2">
+                                <span class="promo-detail-badge">
+                                    <i class="bi bi-tag-fill"></i> Économisez @promoInfo.Reduction.ToString("N2") MAD
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="fs-2 fw-bold" style="color: #f3a6c8;">@Model.Prix.ToString("N2") MAD</span>
+                        }
+                    </div>
+
+                    <!-- Disponibilité -->
+                    <div class="mb-4">
+                        @if (Model.QuantiteEnStock > 0)
+                        {
+                            <span class="badge bg-success fs-6">
+                                <i class="bi bi-check-circle"></i> En stock
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-6">
+                                <i class="bi bi-x-circle"></i> Rupture de stock
+                            </span>
+                        }
+                    </div>
+
+                    <!-- Description -->
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="mb-4">
+                            <h5 class="fw-semibold">Description</h5>
+                            <p class="text-muted">@Model.Description</p>
+                        </div>
+                    }
+
+                    <hr>
+
+                    <!-- BOUTONS D'ACTION -->
+                    <div class="d-grid gap-2">
+                        @if (Model.QuantiteEnStock > 0)
+                        {
+                            @if (isAuthenticated)
+                            {
+                                <!-- Utilisateur connecté -->
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <div class="input-group">
+                                            <button class="btn btn-outline-secondary" type="button" onclick="decrementQte()">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                                            <input type="number" id="quantite" class="form-control text-center" value="1" min="1" max="@Model.QuantiteEnStock">
+                                            <button class="btn btn-outline-secondary" type="button" onclick="incrementQte()">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <button class="btn btn-primary btn-lg w-100" onclick="ajouterAuPanier(@Model.Id)">
+                                            <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- Utilisateur non connecté -->
+                                <a href="/Identity/Account/Login?ReturnUrl=/Home/ProduitDetails/@Model.Id" class="btn btn-primary btn-lg" id="btnConnexion">
+                                    <i class="bi bi-cart-plus"></i> Ajouter au panier
+                                </a>
+                                <a href="/Identity/Account/Register" class="btn btn-outline-primary">
+                                    <i class="bi bi-person-plus"></i> Créer un compte
+                                </a>
+                                <div class="alert alert-info mt-3 mb-0">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Connectez-vous</strong> pour ajouter ce produit à votre panier et passer commande.
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-lg" disabled>
+                                <i class="bi bi-x-circle"></i> Produit indisponible
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- AVANTAGES -->
+            <div class="row g-3 mt-3">
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <i class="bi bi-truck fs-4 text-primary"></i>
+                        <small class="d-block mt-1">Livraison rapide</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <i class="bi bi-shield-check fs-4 text-success"></i>
+                        <small class="d-block mt-1">Produit authentique</small>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card border-0 shadow-sm text-center py-3">
+                        <i class="bi bi-cash fs-4 text-warning"></i>
+                        <small class="d-block mt-1">Paiement à la livraison</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUITS SIMILAIRES -->
+    @if (produitsSimilaires != null && produitsSimilaires.Any())
+    {
+        <div class="mt-5">
+            <h4 class="mb-4">
+                <i class="bi bi-grid"></i> Produits similaires
+            </h4>
+            <div class="row g-4">
+                @foreach (var p in produitsSimilaires)
+                {
+                    var hasPromo = promotions.ContainsKey(p.Id);
+                    var pPromoInfo = hasPromo ? promotions[p.Id] : null;
+                    
+                    <div class="col-6 col-md-3">
+                        <a href="/Home/ProduitDetails/@p.Id" class="text-decoration-none">
+                            <div class="card h-100 shadow-sm product-card @(hasPromo ? "promo-card" : "")" style="position: relative;">
+                                @if (hasPromo && pPromoInfo != null)
+                                {
+                                    <div class="promo-badge">-@pPromoInfo.PourcentageReduction%</div>
+                                }
+                                <div class="text-center p-2" style="height: 150px; display: flex; align-items: center; justify-content: center;">
+                                    @if (!string.IsNullOrEmpty(p.ImagePath))
+                                    {
+                                        <img src="@p.ImagePath" class="img-fluid rounded" style="max-height: 140px; object-fit: contain;">
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                    }
+                                </div>
+                                <div class="card-body text-center p-2">
+                                    <h6 class="card-title mb-1 text-dark">@p.Nom</h6>
+                                    @if (hasPromo && pPromoInfo != null)
+                                    {
+                                        <span class="text-muted text-decoration-line-through small">@pPromoInfo.PrixOriginal.ToString("N2") MAD</span>
+                                        <br>
+                                        <span class="fw-bold text-danger">@pPromoInfo.PrixPromo.ToString("N2") MAD</span>
+                                    }
+                                    else
+                                    {
+                                        <div class="fw-bold" style="color:#f3a6c8;">@p.Prix.ToString("N2") MAD</div>
+                                    }
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="panierToast" class="toast" role="alert">
+        <div class="toast-header bg-success text-white">
+            <i class="bi bi-cart-check me-2"></i>
+            <strong class="me-auto">Panier</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="panierToastMessage">
+            Produit ajouté au panier !
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function incrementQte() {
+            const input = document.getElementById('quantite');
+            const max = parseInt(input.max);
+            if (parseInt(input.value) < max) {
+                input.value = parseInt(input.value) + 1;
+            }
+        }
+
+        function decrementQte() {
+            const input = document.getElementById('quantite');
+            if (parseInt(input.value) > 1) {
+                input.value = parseInt(input.value) - 1;
+            }
+        }
+
+        function ajouterAuPanier(produitId) {
+            const quantite = document.getElementById('quantite').value;
+            
+            fetch('/Panier/Ajouter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `produitId=${produitId}&quantite=${quantite}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('panierToastMessage').textContent = `${data.produitNom} ajouté au panier !`;
+                    new bootstrap.Toast(document.getElementById('panierToast')).show();
+                    
+                    // Mettre à jour le badge
+                    const badge = document.getElementById('cartBadge');
+                    if (badge) {
+                        badge.textContent = data.totalItems;
+                        badge.style.display = 'inline';
+                    }
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    </script>
+}

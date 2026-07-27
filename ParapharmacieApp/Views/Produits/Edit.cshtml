@@ -1,0 +1,81 @@
+﻿@model ParapharmacieApp.Models.Produit
+
+@{
+    ViewData["Title"] = "Modifier le Produit";
+}
+
+<h2 class="text-primary">Modifier le Produit</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+
+        <!-- ⚠ Nécessaire pour upload image -->
+        <form asp-action="Edit" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <!-- Champ caché pour conserver l'ancienne image -->
+            <input type="hidden" name="ancienneImage" value="@Model.ImagePath" />
+
+            <div class="form-group mb-3">
+                <label asp-for="Nom" class="control-label"></label>
+                <input asp-for="Nom" class="form-control" />
+                <span asp-validation-for="Nom" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Reference" class="control-label"></label>
+                <input asp-for="Reference" class="form-control" />
+                <span asp-validation-for="Reference" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="control-label">Prix (MAD)</label>
+                <input type="text" name="Prix" class="form-control" value="@Model.Prix.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" placeholder="Ex: 99.99 ou 99,99" required />
+                <small class="text-muted">Utilisez le point (.) ou la virgule (,) pour les décimales</small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="QuantiteEnStock" class="control-label"></label>
+                <input asp-for="QuantiteEnStock" class="form-control" />
+                <span asp-validation-for="QuantiteEnStock" class="text-danger"></span>
+            </div>
+
+            <!-- 📸 Image actuelle -->
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <div class="mb-3">
+                    <label class="form-label">Image actuelle :</label><br />
+                    <img src="@Model.ImagePath" width="150" class="img-thumbnail mb-2" />
+                    <p class="text-muted small">L'image sera conservée si vous n'en uploadez pas une nouvelle.</p>
+                </div>
+            }
+
+            <!-- 📸 Upload nouvelle image -->
+            <div class="form-group mb-3">
+                <label class="control-label">Changer l'image (optionnel)</label>
+                <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+                <small class="text-muted">Laissez vide pour conserver l'image actuelle</small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CategorieId" class="control-label">Catégorie</label>
+                <select asp-for="CategorieId" class="form-control"
+                        asp-items="ViewBag.CategorieId"></select>
+                <span asp-validation-for="CategorieId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-secondary ms-2">Retour</a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

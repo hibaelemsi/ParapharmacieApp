@@ -1,0 +1,233 @@
+﻿/* ===========================
+   🎨 THEME PARAPHARMACIE
+   Rose bébé + Vert turquoise
+   =========================== */
+
+
+
+:root {
+    /* 🌸 ROSE PREMIUM */
+    --rose-bebe: #d87093; /* rose principal (plus foncé, chic) */
+    --rose-bebe-dark: #c45880; /* hover / accent */
+    /* 💚 TURQUOISE */
+    --turquoise: #4ecdc4;
+    --turquoise-dark: #2cb1a6;
+    /* 🌿 BACKGROUND & TEXT */
+    --bg-light: #fff3f7;
+    --text-dark: #2d2d2d;
+}
+
+
+/* 🌸 GLOBAL */
+body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* 🌸 NAVBAR */
+.navbar {
+    background: linear-gradient(90deg, var(--rose-bebe), var(--turquoise));
+}
+
+    .navbar .nav-link,
+    .navbar .navbar-brand {
+        color: white !important;
+        font-weight: 500;
+    }
+
+        .navbar .nav-link:hover {
+            opacity: 0.85;
+        }
+
+/* 🎨 LOGO PARACARE */
+.navbar-brand .logo-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+}
+
+.navbar-brand .logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff, #f8f8f8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Si vous utilisez une image comme logo */
+.navbar-brand .logo-img {
+    height: 40px;
+    width: auto;
+    margin-right: 8px;
+}
+
+/* 🌸 BUTTONS */
+.btn-primary {
+    background-color: var(--turquoise);
+    border-color: var(--turquoise);
+}
+
+    .btn-primary:hover {
+        background-color: var(--turquoise-dark);
+    }
+
+.btn-success {
+    background-color: var(--rose-bebe);
+    border-color: var(--rose-bebe);
+    color: #fff;
+}
+
+    .btn-success:hover {
+        background-color: var(--rose-bebe-dark);
+    }
+
+/* 🌸 CARDS */
+.card {
+    border-radius: 16px;
+    border: none;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+/* 🌸 HEADERS */
+h1, h2, h3, h4 {
+    font-weight: 700;
+}
+
+/* 🌸 FOOTER */
+.footer-paracare {
+    background: linear-gradient(135deg, #2d2d2d 0%, #1a1a2e 100%);
+    color: #fff;
+}
+
+.footer-paracare .footer-link:hover {
+    opacity: 1 !important;
+    color: var(--turquoise) !important;
+}
+
+.footer-paracare .btn-outline-light:hover {
+    background-color: var(--turquoise);
+    border-color: var(--turquoise);
+}
+
+/* Ancien footer (fallback) */
+footer.footer {
+    background-color: #fff;
+}
+
+/* 🌸 BADGES */
+.badge.bg-success {
+    background-color: var(--turquoise) !important;
+}
+
+.badge.bg-danger {
+    background-color: #ff6b6b !important;
+}
+/* 🛍️ PRODUITS CLIENT */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+/* 🔥 PROMOTIONS */
+.promo-banner {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+}
+
+.promo-banner .btn-light {
+    font-weight: 600;
+}
+
+.promo-banner .btn-promo-filter {
+    animation: pulse 2s infinite;
+}
+
+.promo-card {
+    border: 2px solid #ff6b6b !important;
+    position: relative;
+}
+
+.promo-card:hover {
+    border-color: #ee5a5a !important;
+}
+
+.promo-badge {
+    position: absolute;
+    top: 10px;
+    left: -5px;
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+    color: white;
+    padding: 5px 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+    border-radius: 0 8px 8px 0;
+    z-index: 10;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+
+.promo-badge::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #c44 transparent transparent #c44;
+}
+
+.category-pill.promo-pill {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%) !important;
+    color: white !important;
+    border-color: #ff6b6b !important;
+}
+
+.category-pill.promo-pill:hover,
+.category-pill.promo-pill.active {
+    background: linear-gradient(135deg, #ee5a5a 0%, #dd4a4a 100%) !important;
+}
+
+/* Animation pulse */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.pulse-animation {
+    animation: pulse 1.5s infinite;
+}
+
+/* Prix promo barré */
+.text-decoration-line-through {
+    text-decoration: line-through;
+}
+
+/* Badge promo détails */
+.promo-detail-badge {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    display: inline-block;
+    font-weight: bold;
+}
+
+

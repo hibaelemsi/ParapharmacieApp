@@ -1,0 +1,109 @@
+﻿
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Connexion à ParaCare";
+}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f8c8dc 0%, #4ecdc4 100%);
+        min-height: 100vh;
+    }
+    .login-card {
+        max-width: 400px;
+        margin: 60px auto;
+        border: none;
+        border-radius: 1.5rem;
+        box-shadow: 0 8px 32px 0 rgba(76,205,196,0.2);
+        background: #fff;
+        padding: 2.5rem 2rem 2rem 2rem;
+    }
+    .login-logo {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #4ecdc4, #f8c8dc);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem auto;
+        font-size: 2.5rem;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(76,205,196,0.15);
+    }
+    .login-title {
+        color: #4ecdc4;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+    .form-control:focus {
+        border-color: #4ecdc4;
+        box-shadow: 0 0 0 0.2rem rgba(76,205,196,.15);
+    }
+    .btn-para {
+        background: linear-gradient(135deg, #4ecdc4, #f8c8dc);
+        border: none;
+        color: #fff;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .btn-para:hover {
+        background: linear-gradient(135deg, #f8c8dc, #4ecdc4);
+        color: #fff;
+    }
+    .login-links a {
+        color: #4ecdc4;
+        text-decoration: none;
+    }
+    .login-links a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="login-card">
+<div class="login-logo">
+    <i class="bi bi-shield-lock"></i>
+</div>
+<h2 class="login-title">Connexion à ParaCare</h2>
+<p class="text-center text-muted mb-4" style="font-size:1.1rem;">Connectez-vous avec votre compte client ou administrateur</p>
+    
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+    
+<form id="account" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+            <label asp-for="Input.Email" class="form-label">Email</label>
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Mot de passe" />
+            <label asp-for="Input.Password" class="form-label">Mot de passe</label>
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" asp-for="Input.RememberMe" />
+            <label asp-for="Input.RememberMe" class="form-check-label">
+                @Html.DisplayNameFor(m => m.Input.RememberMe)
+            </label>
+        </div>
+        <button id="login-submit" type="submit" class="w-100 btn btn-lg btn-para mb-3">Connexion</button>
+        <div class="login-links text-center">
+            <a id="forgot-password" asp-page="./ForgotPassword">Mot de passe oublié ?</a>
+            <span class="mx-2">|</span>
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Créer un compte</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,20 @@
+@model ParapharmacieApp.Models.Category
+@{
+    ViewData["Title"] = "Ajouter une Catégorie";
+}
+
+<h2 class="text-primary mb-4">Ajouter une Catégorie</h2>
+
+<form asp-action="Create" method="post" class="mb-4">
+    <div class="form-group mb-3">
+        <label asp-for="Nom" class="control-label">Nom de la catégorie</label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Retour</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

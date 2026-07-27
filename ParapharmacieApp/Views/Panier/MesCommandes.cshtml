@@ -1,0 +1,108 @@
+@model IEnumerable<ParapharmacieApp.Models.CommandesClient>
+
+@{
+    ViewData["Title"] = "Mes Commandes";
+    var client = ViewBag.Client as ParapharmacieApp.Models.Client;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-bag-check"></i> Mes Commandes
+        </h2>
+        <div>
+            @if (client?.PointsFidelite > 0)
+            {
+                <span class="badge bg-warning text-dark fs-6 me-2">
+                    <i class="bi bi-star-fill"></i> @client.PointsFidelite points fidélité
+                </span>
+            }
+            <a href="/" class="btn btn-primary">
+                <i class="bi bi-shop"></i> Continuer mes achats
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-bag-x display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">Vous n'avez pas encore de commandes</h4>
+            <a href="/" class="btn btn-primary btn-lg mt-3">
+                <i class="bi bi-shop"></i> Découvrir nos produits
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var commande in Model)
+            {
+                var total = commande.DetailsCommandeClients.Sum(d => d.Quantite * d.PrixUnit - (d.Remise ?? 0));
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Commande #@commande.Id</span>
+                            @if (commande.Statut == "En attente")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass-split"></i> En attente
+                                </span>
+                            }
+                            else if (commande.Statut == "En cours")
+                            {
+                                <span class="badge bg-info">
+                                    <i class="bi bi-truck"></i> En cours
+                                </span>
+                            }
+                            else if (commande.Statut == "Livrée")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Livrée
+                                </span>
+                            }
+                            else if (commande.Statut == "Annulée")
+                            {
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Annulée
+                                </span>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-calendar"></i> @commande.DateCommande.ToString("dd/MM/yyyy à HH:mm")
+                            </p>
+                            <p class="mb-2">
+                                <i class="bi bi-box"></i> @commande.DetailsCommandeClients.Count produit(s)
+                            </p>
+                            <div class="mb-3">
+                                @foreach (var detail in commande.DetailsCommandeClients.Take(2))
+                                {
+                                    <small class="d-block text-muted">• @detail.Produit.Nom x@detail.Quantite</small>
+                                }
+                                @if (commande.DetailsCommandeClients.Count > 2)
+                                {
+                                    <small class="text-muted">+ @(commande.DetailsCommandeClients.Count - 2) autre(s)</small>
+                                }
+                            </div>
+                            <h5 class="text-primary mb-0">@total.ToString("N2") MAD</h5>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <a href="/Panier/CommandeDetails/@commande.Id" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="bi bi-eye"></i> Voir les détails
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

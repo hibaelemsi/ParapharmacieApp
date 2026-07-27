@@ -1,0 +1,24 @@
+# Build results
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userprefs
+
+# VS folders
+.vs/
+
+# NuGet
+packages/
+
+# Logs
+*.log
+
+# Environment / secrets
+appsettings.Development.json
+
+# OS files
+Thumbs.db
+.DS_Store

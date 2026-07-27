@@ -1,0 +1,210 @@
+@model ParapharmacieApp.Models.Produit
+
+@{
+    ViewData["Title"] = "Ajouter un Produit";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- EN-TÊTE -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary mb-0">
+                    <i class="bi bi-plus-circle"></i> Ajouter un nouveau produit
+                </h2>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour à la liste
+                </a>
+            </div>
+
+            <form asp-action="Create" enctype="multipart/form-data">
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <div class="row">
+                    <!-- COLONNE GAUCHE - INFORMATIONS PRINCIPALES -->
+                    <div class="col-md-8">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <i class="bi bi-info-circle"></i> Informations du produit
+                            </div>
+                            <div class="card-body">
+                                <!-- NOM -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="Nom" class="form-label fw-semibold">
+                                        <i class="bi bi-tag"></i> Nom du produit *
+                                    </label>
+                                    <input asp-for="Nom" class="form-control form-control-lg" placeholder="Ex: Crème hydratante visage" required />
+                                    <span asp-validation-for="Nom" class="text-danger"></span>
+                                </div>
+
+                                <!-- DESCRIPTION -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="Description" class="form-label fw-semibold">
+                                        <i class="bi bi-text-paragraph"></i> Description
+                                    </label>
+                                    <textarea asp-for="Description" class="form-control" rows="4" 
+                                              placeholder="Décrivez le produit, ses bienfaits, ses ingrédients..."></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                    <small class="text-muted">Maximum 1000 caractères</small>
+                                </div>
+
+                                <div class="row">
+                                    <!-- PRIX -->
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label fw-semibold">
+                                                <i class="bi bi-currency-dollar"></i> Prix (MAD) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input type="text" name="Prix" class="form-control form-control-lg" 
+                                                       placeholder="Ex: 99.99" required />
+                                                <span class="input-group-text">MAD</span>
+                                            </div>
+                                            <small class="text-muted">Utilisez le point (.) ou la virgule (,) pour les décimales</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- CATÉGORIE -->
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label fw-semibold">
+                                                <i class="bi bi-folder"></i> Catégorie *
+                                            </label>
+                                            <select asp-for="CategorieId" class="form-select form-select-lg" asp-items="ViewBag.CategorieId" required>
+                                                <option value="">-- Sélectionner une catégorie --</option>
+                                            </select>
+                                            <span asp-validation-for="CategorieId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- INFORMATIONS AUTOMATIQUES -->
+                        <div class="card shadow-sm mb-4 bg-light">
+                            <div class="card-header bg-secondary text-white">
+                                <i class="bi bi-gear"></i> Informations générées automatiquement
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-upc-scan text-primary fs-4 me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Référence</small>
+                                                <strong>Générée automatiquement</strong>
+                                                <br><small class="text-muted">Format: PRD-XXXXX</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <i class="bi bi-box-seam text-warning fs-4 me-2"></i>
+                                            <div>
+                                                <small class="text-muted d-block">Stock initial</small>
+                                                <strong>0 unités</strong>
+                                                <br><small class="text-muted">À gérer via "Gestion des Stocks"</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLONNE DROITE - IMAGE -->
+                    <div class="col-md-4">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-image"></i> Image du produit
+                            </div>
+                            <div class="card-body text-center">
+                                <!-- APERÇU IMAGE -->
+                                <div id="imagePreview" class="mb-3 p-3 bg-light rounded" style="min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                                    <div class="text-muted">
+                                        <i class="bi bi-cloud-arrow-up fs-1"></i>
+                                        <p class="mb-0">Aperçu de l'image</p>
+                                    </div>
+                                </div>
+
+                                <!-- INPUT FILE -->
+                                <div class="form-group">
+                                    <label for="ImageFile" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-upload"></i> Choisir une image
+                                    </label>
+                                    <input type="file" name="ImageFile" id="ImageFile" class="d-none" 
+                                           accept="image/*" onchange="previewImage(this)" />
+                                </div>
+                                <small class="text-muted d-block mt-2">
+                                    Formats acceptés: JPG, PNG, GIF<br>
+                                    Taille max: 5 Mo
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- CONSEILS -->
+                        <div class="card shadow-sm border-info">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-lightbulb"></i> Conseils
+                            </div>
+                            <div class="card-body small">
+                                <ul class="mb-0 ps-3">
+                                    <li>Utilisez des images de bonne qualité</li>
+                                    <li>Le nom doit être clair et descriptif</li>
+                                    <li>Ajoutez une description détaillée pour aider les clients</li>
+                                    <li>Le stock sera géré séparément dans "Gestion des Stocks"</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOUTONS D'ACTION -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-warning btn-lg me-2">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Réinitialiser
+                                </button>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle"></i> Créer le produit
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded" style="max-height: 200px; object-fit: contain;" />`;
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.innerHTML = `
+                    <div class="text-muted">
+                        <i class="bi bi-cloud-arrow-up fs-1"></i>
+                        <p class="mb-0">Aperçu de l'image</p>
+                    </div>`;
+            }
+        }
+    </script>
+}

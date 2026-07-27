@@ -1,0 +1,287 @@
+@{
+    ViewData["Title"] = "Nouvelle Commande Fournisseur";
+    var fournisseurs = ViewBag.Fournisseurs as SelectList;
+    var produits = ViewBag.Produits as List<ParapharmacieApp.Models.Produit>;
+}
+
+<div class="container-fluid">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-cart-plus"></i> Nouvelle Commande Fournisseur
+    </h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-x-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form method="post" asp-action="Create" id="commandeForm">
+        <!-- Conteneur caché pour les données du formulaire -->
+        <div id="hiddenInputs"></div>
+        
+        <div class="row">
+            <!-- COLONNE GAUCHE : Sélection fournisseur et produits -->
+            <div class="col-lg-8">
+                <!-- SÉLECTION FOURNISSEUR -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-truck"></i> Fournisseur
+                    </div>
+                    <div class="card-body">
+                        <select id="fournisseurId" class="form-select form-select-lg" required>
+                            <option value="">-- Sélectionner un fournisseur --</option>
+                            @foreach (var item in fournisseurs)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- SÉLECTION PRODUITS -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-box"></i> Produits à commander</span>
+                        <span class="badge bg-light text-dark" id="compteurProduits">0 produit(s)</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Recherche produit -->
+                        <div class="mb-3">
+                            <input type="text" id="searchProduit" class="form-control" placeholder="?? Rechercher un produit...">
+                        </div>
+
+                        <!-- Liste des produits disponibles -->
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover table-sm">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th style="width: 50px;"></th>
+                                        <th>Produit</th>
+                                        <th>Catégorie</th>
+                                        <th>Stock actuel</th>
+                                        <th style="width: 120px;">Quantité</th>
+                                        <th style="width: 130px;">Prix d'achat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="produitsTable">
+                                    @for (int i = 0; i < produits.Count; i++)
+                                    {
+                                        var p = produits[i];
+                                        <tr class="produit-row" data-nom="@p.Nom.ToLower()" data-categorie="@p.Categorie?.Nom?.ToLower()" data-produit-id="@p.Id">
+                                            <td>
+                                                <input type="checkbox" class="form-check-input produit-checkbox" 
+                                                       data-index="@i" data-prix="@p.Prix" data-nom="@p.Nom" data-id="@p.Id">
+                                            </td>
+                                            <td>
+                                                <strong>@p.Nom</strong>
+                                                <br><small class="text-muted">@p.Reference</small>
+                                            </td>
+                                            <td><span class="badge bg-light text-dark">@p.Categorie?.Nom</span></td>
+                                            <td>
+                                                @if (p.QuantiteEnStock == 0)
+                                                {
+                                                    <span class="badge bg-danger">Rupture</span>
+                                                }
+                                                else if (p.QuantiteEnStock < 5)
+                                                {
+                                                    <span class="badge bg-warning text-dark">@p.QuantiteEnStock</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">@p.QuantiteEnStock</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <input type="number" value="1" min="1" 
+                                                       class="form-control form-control-sm quantite-input" data-id="@p.Id">
+                                            </td>
+                                            <td>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="number" value="@p.Prix" step="0.01" min="0"
+                                                           class="form-control prix-input" data-id="@p.Id">
+                                                    <span class="input-group-text">MAD</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLONNE DROITE : Récapitulatif -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-dark text-white">
+                        <i class="bi bi-receipt"></i> Récapitulatif de la commande
+                    </div>
+                    <div class="card-body">
+                        <div id="recapProduits" class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                            <p class="text-muted text-center">Aucun produit sélectionné</p>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold fs-5">Total :</span>
+                            <span class="fw-bold fs-4 text-primary" id="totalCommande">0.00 MAD</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="btnSubmit" disabled>
+                            <i class="bi bi-check-lg"></i> Créer la commande
+                        </button>
+                        <a href="/CommandesFournisseur" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.produit-checkbox');
+            const searchInput = document.getElementById('searchProduit');
+            const recapDiv = document.getElementById('recapProduits');
+            const totalSpan = document.getElementById('totalCommande');
+            const compteur = document.getElementById('compteurProduits');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const fournisseurSelect = document.getElementById('fournisseurId');
+            const form = document.getElementById('commandeForm');
+            const hiddenInputsContainer = document.getElementById('hiddenInputs');
+
+            // Fonction pour mettre à jour le récapitulatif
+            function updateRecap() {
+                let html = '';
+                let total = 0;
+                let count = 0;
+
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        const row = cb.closest('tr');
+                        const nom = cb.dataset.nom;
+                        const qte = parseInt(row.querySelector('.quantite-input').value) || 0;
+                        const prix = parseFloat(row.querySelector('.prix-input').value) || 0;
+                        const sousTotal = qte * prix;
+                        total += sousTotal;
+                        count++;
+
+                        html += `<div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                            <div>
+                                <strong>${nom}</strong><br>
+                                <small class="text-muted">${qte} x ${prix.toFixed(2)} MAD</small>
+                            </div>
+                            <span class="fw-bold">${sousTotal.toFixed(2)} MAD</span>
+                        </div>`;
+                    }
+                });
+
+                recapDiv.innerHTML = html || '<p class="text-muted text-center">Aucun produit sélectionné</p>';
+                totalSpan.textContent = total.toFixed(2) + ' MAD';
+                compteur.textContent = count + ' produit(s)';
+                
+                // Activer/désactiver le bouton
+                btnSubmit.disabled = count === 0 || !fournisseurSelect.value;
+            }
+
+            // Événements sur les checkboxes
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const row = this.closest('tr');
+                    
+                    if (this.checked) {
+                        row.classList.add('table-success');
+                    } else {
+                        row.classList.remove('table-success');
+                    }
+
+                    updateRecap();
+                });
+            });
+
+            // Événements sur les inputs quantité et prix
+            document.querySelectorAll('.quantite-input, .prix-input').forEach(input => {
+                input.addEventListener('input', updateRecap);
+            });
+
+            // Événement sur le fournisseur
+            fournisseurSelect.addEventListener('change', updateRecap);
+
+            // Recherche de produits
+            searchInput.addEventListener('input', function() {
+                const search = this.value.toLowerCase();
+                document.querySelectorAll('.produit-row').forEach(row => {
+                    const nom = row.dataset.nom;
+                    const cat = row.dataset.categorie || '';
+                    if (nom.includes(search) || cat.includes(search)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+
+            // Avant la soumission du formulaire, créer les inputs cachés
+            form.addEventListener('submit', function(e) {
+                // Vider le conteneur
+                hiddenInputsContainer.innerHTML = '';
+                
+                // Ajouter l'input du fournisseur
+                const fournisseurInput = document.createElement('input');
+                fournisseurInput.type = 'hidden';
+                fournisseurInput.name = 'fournisseurId';
+                fournisseurInput.value = fournisseurSelect.value;
+                hiddenInputsContainer.appendChild(fournisseurInput);
+                
+                // Pour chaque produit sélectionné, créer les inputs
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        const row = cb.closest('tr');
+                        const produitId = cb.dataset.id;
+                        const quantite = row.querySelector('.quantite-input').value;
+                        const prix = row.querySelector('.prix-input').value;
+                        
+                        // Input pour l'ID du produit
+                        const idInput = document.createElement('input');
+                        idInput.type = 'hidden';
+                        idInput.name = 'produitIds';
+                        idInput.value = produitId;
+                        hiddenInputsContainer.appendChild(idInput);
+                        
+                        // Input pour la quantité
+                        const qteInput = document.createElement('input');
+                        qteInput.type = 'hidden';
+                        qteInput.name = 'quantites';
+                        qteInput.value = quantite;
+                        hiddenInputsContainer.appendChild(qteInput);
+                        
+                        // Input pour le prix
+                        const prixInput = document.createElement('input');
+                        prixInput.type = 'hidden';
+                        prixInput.name = 'prixAchats';
+                        prixInput.value = prix;
+                        hiddenInputsContainer.appendChild(prixInput);
+                    }
+                });
+                
+                // Vérification
+                const selectedCount = hiddenInputsContainer.querySelectorAll('input[name="produitIds"]').length;
+                if (selectedCount === 0) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner au moins un produit.');
+                    return false;
+                }
+                
+                if (!fournisseurSelect.value) {
+                    e.preventDefault();
+                    alert('Veuillez sélectionner un fournisseur.');
+                    return false;
+                }
+            });
+        });
+    </script>
+}

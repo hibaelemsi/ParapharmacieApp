@@ -1,0 +1,235 @@
+@model IEnumerable<ParapharmacieApp.Models.Promotion>
+
+@{
+    ViewData["Title"] = "Gestion des Promotions";
+    var filter = ViewBag.Filter as string;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-percent"></i> Gestion des Promotions
+        </h2>
+        <a asp-action="Create" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle"></i> Nouvelle promotion
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- STATISTIQUES -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-tags fs-1"></i>
+                    <h3 class="mb-0">@ViewBag.TotalPromotions</h3>
+                    <small>Total promotions</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle fs-1"></i>
+                    <h3 class="mb-0">@ViewBag.PromosActives</h3>
+                    <small>Actives</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-event fs-1"></i>
+                    <h3 class="mb-0">@ViewBag.PromosAvenir</h3>
+                    <small>À venir</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white shadow">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-history fs-1"></i>
+                    <h3 class="mb-0">@ViewBag.PromosExpirees</h3>
+                    <small>Expirées</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="btn-group" role="group">
+                        <a href="/Promotions" class="btn @(filter == null ? "btn-primary" : "btn-outline-primary")">
+                            <i class="bi bi-list"></i> Toutes
+                        </a>
+                        <a href="/Promotions?filter=actives" class="btn @(filter == "actives" ? "btn-success" : "btn-outline-success")">
+                            <i class="bi bi-check-circle"></i> Actives
+                        </a>
+                        <a href="/Promotions?filter=avenir" class="btn @(filter == "avenir" ? "btn-info" : "btn-outline-info")">
+                            <i class="bi bi-calendar"></i> À venir
+                        </a>
+                        <a href="/Promotions?filter=expirees" class="btn @(filter == "expirees" ? "btn-secondary" : "btn-outline-secondary")">
+                            <i class="bi bi-clock-history"></i> Expirées
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <form method="get" class="d-flex">
+                        <input type="hidden" name="filter" value="@filter" />
+                        <input type="text" name="search" class="form-control me-2" placeholder="Rechercher par nom ou code..." value="@ViewBag.Search" />
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTE DES PROMOTIONS -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Promotion</th>
+                        <th>Réduction</th>
+                        <th>Code</th>
+                        <th>Période</th>
+                        <th>Cibles</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var promo in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@promo.Nom</strong>
+                                @if (!string.IsNullOrEmpty(promo.Description))
+                                {
+                                    <br><small class="text-muted">@(promo.Description.Length > 50 ? promo.Description.Substring(0, 50) + "..." : promo.Description)</small>
+                                }
+                            </td>
+                            <td>
+                                @if (promo.TypeReduction == ParapharmacieApp.Models.TypeReduction.Pourcentage)
+                                {
+                                    <span class="badge bg-danger fs-6">-@promo.Valeur%</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark fs-6">-@promo.Valeur.ToString("N0") MAD</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(promo.CodePromo))
+                                {
+                                    <code class="bg-light p-1 rounded">@promo.CodePromo</code>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <small>
+                                    <i class="bi bi-calendar-event text-success"></i> @promo.DateDebut.ToString("dd/MM/yyyy")<br>
+                                    <i class="bi bi-calendar-x text-danger"></i> @promo.DateFin.ToString("dd/MM/yyyy")
+                                </small>
+                            </td>
+                            <td>
+                                @if (promo.PromotionProduits.Any())
+                                {
+                                    <span class="badge bg-info">@promo.PromotionProduits.Count produit(s)</span>
+                                }
+                                @if (promo.PromotionCategories.Any())
+                                {
+                                    <span class="badge bg-primary">@promo.PromotionCategories.Count catégorie(s)</span>
+                                }
+                                @if (!promo.PromotionProduits.Any() && !promo.PromotionCategories.Any())
+                                {
+                                    <span class="badge bg-secondary">Tous les produits</span>
+                                }
+                            </td>
+                            <td>
+                                @switch (promo.StatutTexte)
+                                {
+                                    case "Active":
+                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Active</span>
+                                        break;
+                                    case "À venir":
+                                        <span class="badge bg-info"><i class="bi bi-calendar"></i> À venir</span>
+                                        break;
+                                    case "Expirée":
+                                        <span class="badge bg-secondary"><i class="bi bi-clock-history"></i> Expirée</span>
+                                        break;
+                                    case "Inactive":
+                                        <span class="badge bg-dark"><i class="bi bi-x-circle"></i> Inactive</span>
+                                        break;
+                                    case "Épuisée":
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Épuisée</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@promo.Id" class="btn btn-sm btn-outline-info" title="Détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@promo.Id" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm @(promo.EstActive ? "btn-outline-secondary" : "btn-outline-success")" 
+                                            onclick="toggleActive(@promo.Id)" title="@(promo.EstActive ? "Désactiver" : "Activer")">
+                                        <i class="bi @(promo.EstActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                    </button>
+                                    <a asp-action="Delete" asp-route-id="@promo.Id" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-tags fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">Aucune promotion trouvée</p>
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Créer une promotion
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleActive(id) {
+            fetch(`/Promotions/ToggleActive/${id}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                });
+        }
+    </script>
+}

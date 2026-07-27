@@ -1,0 +1,150 @@
+@{
+    ViewData["Title"] = "Test Paiement Stripe";
+}
+
+<div class="container py-5">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-credit-card"></i> Test du Paiement par Carte
+    </h2>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="alert alert-info">
+                <h5><i class="bi bi-info-circle"></i> Mode Test Stripe</h5>
+                <p class="mb-0">
+                    Utilisez les cartes de test ci-dessous pour simuler différents scénarios de paiement.
+                    <strong>Aucun paiement réel ne sera effectué.</strong>
+                </p>
+            </div>
+
+            <!-- CARTES DE TEST -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-check-circle"></i> Cartes de Test - Paiement Réussi
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Numéro de Carte</th>
+                                <th>Date</th>
+                                <th>CVC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><i class="bi bi-credit-card text-primary"></i> Visa</td>
+                                <td><code>4242 4242 4242 4242</code></td>
+                                <td>N'importe quelle date future</td>
+                                <td>N'importe quel CVC (3 chiffres)</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-credit-card text-danger"></i> Mastercard</td>
+                                <td><code>5555 5555 5555 4444</code></td>
+                                <td>N'importe quelle date future</td>
+                                <td>N'importe quel CVC</td>
+                            </tr>
+                            <tr>
+                                <td><i class="bi bi-credit-card text-info"></i> American Express</td>
+                                <td><code>3782 822463 10005</code></td>
+                                <td>N'importe quelle date future</td>
+                                <td>N'importe quel CVC (4 chiffres)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white">
+                    <i class="bi bi-x-circle"></i> Cartes de Test - Paiement Refusé
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Scénario</th>
+                                <th>Numéro de Carte</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Carte refusée (générique)</td>
+                                <td><code>4000 0000 0000 0002</code></td>
+                            </tr>
+                            <tr>
+                                <td>Fonds insuffisants</td>
+                                <td><code>4000 0000 0000 9995</code></td>
+                            </tr>
+                            <tr>
+                                <td>Carte expirée</td>
+                                <td><code>4000 0000 0000 0069</code></td>
+                            </tr>
+                            <tr>
+                                <td>CVC incorrect</td>
+                                <td><code>4000 0000 0000 0127</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <i class="bi bi-shield-check"></i> Cartes de Test - 3D Secure
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Scénario</th>
+                                <th>Numéro de Carte</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>3D Secure requis (authentification réussie)</td>
+                                <td><code>4000 0025 0000 3155</code></td>
+                            </tr>
+                            <tr>
+                                <td>3D Secure requis (authentification échouée)</td>
+                                <td><code>4000 0082 6000 3178</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 100px;">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-lightning"></i> Tester le Paiement
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Pour tester le paiement :
+                    </p>
+                    <ol class="text-muted">
+                        <li>Ajoutez des produits à votre panier</li>
+                        <li>Allez à la page de checkout</li>
+                        <li>Sélectionnez "Paiement par carte"</li>
+                        <li>Utilisez une carte de test ci-dessus</li>
+                    </ol>
+                    
+                    <hr>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="/" class="btn btn-primary">
+                            <i class="bi bi-shop"></i> Voir les produits
+                        </a>
+                        <a href="/Panier" class="btn btn-outline-primary">
+                            <i class="bi bi-cart"></i> Mon panier
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

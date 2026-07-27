@@ -1,0 +1,327 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@model IEnumerable<ParapharmacieApp.Models.Produit>
+
+@{
+    ViewData["Title"] = "Nos Produits";
+    bool isAuthenticated = SignInManager.IsSignedIn(User) && !User.IsInRole("Admin");
+    var promotions = ViewBag.Promotions as Dictionary<int, ParapharmacieApp.Services.PromotionInfo> ?? new Dictionary<int, ParapharmacieApp.Services.PromotionInfo>();
+    var nbProduitsEnPromo = (int)(ViewBag.NbProduitsEnPromo ?? 0);
+    var filterPromo = ViewBag.FilterPromo as bool?;
+}
+
+<div class="page-accueil">
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Bienvenue chez ParaCare</h1>
+        <p class="hero-subtitle">Découvrez nos produits de parapharmacie de qualité</p>
+        
+        <!-- BARRE DE RECHERCHE DANS LE HERO -->
+        <form method="get" class="hero-search">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Rechercher un produit..." value="@ViewBag.Search" />
+                <button class="btn" type="submit">
+                    <i class="bi bi-search"></i> Rechercher
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="container pb-5">
+
+    <!-- BANNIÈRE PROMOTIONS -->
+    @if (nbProduitsEnPromo > 0)
+    {
+        <div class="promo-banner mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h4 class="mb-0">
+                        <i class="bi bi-percent"></i> 
+                        <span class="badge bg-danger pulse-animation">@nbProduitsEnPromo</span> 
+                        produit(s) en promotion !
+                    </h4>
+                    <small class="text-light">Profitez de nos offres exceptionnelles</small>
+                </div>
+                <div>
+                    @if (filterPromo == true)
+                    {
+                        <a href="/" class="btn btn-light">
+                            <i class="bi bi-grid"></i> Voir tous les produits
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/?promo=true" class="btn btn-light btn-promo-filter">
+                            <i class="bi bi-fire"></i> Voir les promos
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- CATÉGORIES STYLÉES -->
+    <div class="category-pills">
+        <a href="/" class="category-pill @(ViewBag.SelectedCategory == null && filterPromo != true ? "active" : "")">
+            <i class="bi bi-grid-fill"></i> Tous les produits
+        </a>
+        @if (nbProduitsEnPromo > 0)
+        {
+            <a href="/?promo=true" class="category-pill promo-pill @(filterPromo == true ? "active" : "")">
+                <i class="bi bi-percent"></i> En promo ??
+            </a>
+        }
+        @foreach (var cat in (IEnumerable<ParapharmacieApp.Models.Category>)ViewBag.Categories)
+        {
+            <a href="/?categoryId=@cat.Id" class="category-pill @(ViewBag.SelectedCategory != null && (int)ViewBag.SelectedCategory == cat.Id ? "active" : "")">
+                <i class="bi bi-tag-fill"></i> @cat.Nom
+            </a>
+        }
+    </div>
+
+    <!-- TITRE SI FILTRE PROMO -->
+    @if (filterPromo == true)
+    {
+        <div class="text-center mb-4">
+            <h3 class="text-danger">
+                <i class="bi bi-fire"></i> Produits en Promotion
+            </h3>
+        </div>
+    }
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            var hasPromo = promotions.ContainsKey(item.Id);
+            var promoInfo = hasPromo ? promotions[item.Id] : null;
+            
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card h-100 shadow product-card @(hasPromo ? "promo-card" : "")" style="font-size:0.95rem; min-width:150px; max-width:210px; margin:auto; cursor:pointer; position:relative;" onclick="window.location.href='/Home/ProduitDetails/@item.Id'">
+                    
+                    <!-- BADGE PROMO -->
+                    @if (hasPromo && promoInfo != null)
+                    {
+                        <div class="promo-badge">
+                            -@promoInfo.PourcentageReduction%
+                        </div>
+                    }
+                    
+                    <!-- IMAGE -->
+                    <div class="text-center p-2" style="height: 150px; display: flex; align-items: center; justify-content: center;">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath"
+                                 class="img-fluid rounded"
+                                 style="max-height: 140px; max-width: 100%; object-fit: contain;" />
+                        }
+                        else
+                        {
+                            <div class="text-muted" style="font-size:0.9em;">Aucune image</div>
+                        }
+                    </div>
+                    
+                    <!-- BODY -->
+                    <div class="card-body text-center p-2">
+                        <h6 class="card-title mb-1" style="font-size:1em;">@item.Nom</h6>
+                        @if (item.Categorie != null)
+                        {
+                            <p class="text-muted mb-1" style="font-size:0.85em;">@item.Categorie.Nom</p>
+                        }
+                        
+                        <!-- STOCK -->
+                        <div class="mb-1">
+                            @if (item.QuantiteEnStock > 10)
+                            {
+                                <span class="badge bg-success" style="font-size:0.7em;">
+                                    <i class="bi bi-check-circle"></i> En stock
+                                </span>
+                            }
+                            else if (item.QuantiteEnStock > 0)
+                            {
+                                <span class="badge bg-warning text-dark" style="font-size:0.7em;">
+                                    <i class="bi bi-exclamation-triangle"></i> Plus que @item.QuantiteEnStock
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger" style="font-size:0.7em;">
+                                    <i class="bi bi-x-circle"></i> Rupture
+                                </span>
+                            }
+                        </div>
+                        
+                        <!-- PRIX -->
+                        @if (hasPromo && promoInfo != null)
+                        {
+                            <div class="mb-1">
+                                <span class="text-muted text-decoration-line-through" style="font-size:0.85em;">
+                                    @promoInfo.PrixOriginal.ToString("0.00") MAD
+                                </span>
+                                <br>
+                                <span class="fw-bold text-danger" style="font-size:1.1em;">
+                                    @promoInfo.PrixPromo.ToString("0.00") MAD
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="fw-bold mb-1" style="color:#f3a6c8; font-size:1em;">
+                                @item.Prix.ToString("0.00") MAD
+                            </div>
+                        }
+                    </div>
+                    
+                    <!-- FOOTER -->
+                    <div class="card-footer bg-white border-0 text-center pb-2 pt-0">
+                        @if (item.QuantiteEnStock > 0)
+                        {
+                            @if (isAuthenticated)
+                            {
+                                <button class="btn btn-primary w-100 btn-sm btn-ajouter-panier" 
+                                        data-produit-id="@item.Id" 
+                                        data-produit-nom="@item.Nom"
+                                        style="font-size:0.85em;"
+                                        onclick="event.stopPropagation();">
+                                    <i class="bi bi-cart-plus"></i> Ajouter
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-primary w-100 btn-sm btn-connexion-requise" 
+                                        data-produit-nom="@item.Nom"
+                                        style="font-size:0.85em;"
+                                        onclick="event.stopPropagation();">
+                                    <i class="bi bi-cart-plus"></i> Ajouter
+                                </button>
+                            }
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-secondary w-100 btn-sm" disabled style="font-size:0.85em;" onclick="event.stopPropagation();">
+                                <i class="bi bi-x-circle"></i> Indisponible
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-search fs-1 text-muted"></i>
+            <h4 class="text-muted mt-3">Aucun produit trouvé</h4>
+            <a href="/" class="btn btn-primary mt-2">Voir tous les produits</a>
+        </div>
+    }
+</div>
+
+</div> <!-- Fin page-accueil -->
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="panierToast" class="toast" role="alert">
+        <div class="toast-header bg-success text-white">
+            <i class="bi bi-cart-check me-2"></i>
+            <strong class="me-auto">Panier</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="panierToastMessage">
+            Produit ajouté au panier !
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONNEXION REQUISE -->
+<div class="modal fade" id="connexionRequiseModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle"></i> Connexion requise
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <i class="bi bi-person-lock display-1 text-warning mb-3"></i>
+                <h5>Vous devez être connecté pour ajouter des produits au panier</h5>
+                <p class="text-muted" id="produitNomModal"></p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <a href="/Identity/Account/Login?ReturnUrl=/" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </a>
+                <a href="/Identity/Account/Register" class="btn btn-outline-primary">
+                    <i class="bi bi-person-plus"></i> Créer un compte
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Boutons pour utilisateurs NON connectés - Afficher modal
+            document.querySelectorAll('.btn-connexion-requise').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const produitNom = this.dataset.produitNom;
+                    document.getElementById('produitNomModal').textContent = `Produit : ${produitNom}`;
+                    new bootstrap.Modal(document.getElementById('connexionRequiseModal')).show();
+                });
+            });
+
+            // Boutons pour utilisateurs connectés - Ajouter au panier
+            document.querySelectorAll('.btn-ajouter-panier').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const produitId = this.dataset.produitId;
+                    const produitNom = this.dataset.produitNom;
+                    const button = this;
+                    
+                    // Désactiver le bouton temporairement
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+                    
+                    fetch('/Panier/Ajouter', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: `produitId=${produitId}&quantite=1`
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        button.disabled = false;
+                        button.innerHTML = '<i class="bi bi-cart-plus"></i> Ajouter';
+                        
+                        if (data.success) {
+                            // Afficher le toast
+                            document.getElementById('panierToastMessage').textContent = `${produitNom} ajouté au panier !`;
+                            new bootstrap.Toast(document.getElementById('panierToast')).show();
+                            
+                            // Mettre à jour le badge du panier
+                            updateCartBadge(data.totalItems);
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(() => {
+                        button.disabled = false;
+                        button.innerHTML = '<i class="bi bi-cart-plus"></i> Ajouter';
+                        alert('Erreur de connexion');
+                    });
+                });
+            });
+            
+            function updateCartBadge(count) {
+                const badge = document.getElementById('cartBadge');
+                if (badge) {
+                    badge.textContent = count;
+                    badge.style.display = count > 0 ? 'inline' : 'none';
+                }
+            }
+        });
+    </script>
+}

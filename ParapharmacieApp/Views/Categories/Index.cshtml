@@ -1,0 +1,44 @@
+@model IEnumerable<ParapharmacieApp.Models.Category>
+@{
+    ViewData["Title"] = "Gestion des Catégories";
+}
+
+<h2 class="text-primary mb-4">Gestion des Catégories</h2>
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Ajouter une catégorie
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-bordered table-striped text-center align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Nom</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cat in Model)
+        {
+            <tr>
+                <td>@cat.Nom</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@cat.Id" class="btn btn-warning btn-sm me-2">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <form asp-action="Delete" asp-route-id="@cat.Id" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette catégorie ?');">
+                            <i class="bi bi-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

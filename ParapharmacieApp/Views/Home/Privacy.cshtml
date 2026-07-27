@@ -1,0 +1,226 @@
+@{
+    ViewData["Title"] = "Politique de Confidentialité";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- EN-TÊTE -->
+            <div class="text-center mb-5">
+                <h1 class="text-primary">
+                    <i class="bi bi-shield-check"></i> Politique de Confidentialité
+                </h1>
+                <p class="text-muted">Dernière mise à jour : @DateTime.Now.ToString("dd MMMM yyyy")</p>
+            </div>
+
+            <!-- INTRODUCTION -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-info-circle"></i> Introduction
+                    </h5>
+                    <p>
+                        Bienvenue sur <strong>ParaCare</strong>. Nous accordons une grande importance à la protection de vos données personnelles. 
+                        Cette politique de confidentialité explique comment nous collectons, utilisons et protégeons vos informations lorsque vous utilisez notre site.
+                    </p>
+                </div>
+            </div>
+
+            <!-- DONNÉES COLLECTÉES -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-database"></i> Données que nous collectons
+                    </h5>
+                    <p>Nous collectons les informations suivantes :</p>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <i class="bi bi-person text-primary"></i> 
+                            <strong>Informations personnelles</strong> : Nom, adresse email, numéro de téléphone, adresse de livraison
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-cart text-primary"></i> 
+                            <strong>Informations de commande</strong> : Historique des achats, produits commandés, montants
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-credit-card text-primary"></i> 
+                            <strong>Informations de paiement</strong> : Traitées de manière sécurisée via Stripe (nous ne stockons pas vos données bancaires)
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-globe text-primary"></i> 
+                            <strong>Données de navigation</strong> : Adresse IP, type de navigateur, pages visitées
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- UTILISATION DES DONNÉES -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-gear"></i> Comment nous utilisons vos données
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                                <div>
+                                    <strong>Traitement des commandes</strong>
+                                    <p class="text-muted mb-0">Livraison de vos produits et suivi de commande</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                                <div>
+                                    <strong>Communication</strong>
+                                    <p class="text-muted mb-0">Confirmation de commande et service client</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                                <div>
+                                    <strong>Programme de fidélité</strong>
+                                    <p class="text-muted mb-0">Gestion de vos points et récompenses</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                                <div>
+                                    <strong>Amélioration du service</strong>
+                                    <p class="text-muted mb-0">Analyse pour améliorer votre expérience</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SÉCURITÉ -->
+            <div class="card shadow-sm mb-4 border-success">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="bi bi-lock-fill"></i> Sécurité de vos données
+                    </h5>
+                    <p>
+                        Nous mettons en œuvre des mesures de sécurité appropriées pour protéger vos données :
+                    </p>
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="bi bi-shield-lock fs-1 text-success"></i>
+                                <h6 class="mt-2">Connexion HTTPS</h6>
+                                <small class="text-muted">Chiffrement SSL/TLS</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="bi bi-credit-card-2-front fs-1 text-success"></i>
+                                <h6 class="mt-2">Paiement sécurisé</h6>
+                                <small class="text-muted">Via Stripe certifié PCI</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="bi bi-key fs-1 text-success"></i>
+                                <h6 class="mt-2">Mots de passe</h6>
+                                <small class="text-muted">Hachés et sécurisés</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VOS DROITS -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-person-check"></i> Vos droits
+                    </h5>
+                    <p>Conformément à la réglementation en vigueur, vous disposez des droits suivants :</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td><i class="bi bi-eye text-primary"></i> <strong>Droit d'accès</strong></td>
+                                    <td>Obtenir une copie de vos données personnelles</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-pencil text-primary"></i> <strong>Droit de rectification</strong></td>
+                                    <td>Corriger des données inexactes ou incomplètes</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-trash text-primary"></i> <strong>Droit à l'effacement</strong></td>
+                                    <td>Demander la suppression de vos données</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="bi bi-download text-primary"></i> <strong>Droit à la portabilité</strong></td>
+                                    <td>Récupérer vos données dans un format lisible</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COOKIES -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-cookie"></i> Cookies
+                    </h5>
+                    <p>
+                        Notre site utilise des cookies essentiels pour :
+                    </p>
+                    <ul>
+                        <li>Maintenir votre session de connexion</li>
+                        <li>Mémoriser votre panier d'achat</li>
+                        <li>Assurer la sécurité de votre navigation</li>
+                    </ul>
+                    <p class="mb-0">
+                        <small class="text-muted">Nous n'utilisons pas de cookies publicitaires ou de suivi tiers.</small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- CONTACT -->
+            <div class="card shadow-sm mb-4 bg-light">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-envelope"></i> Nous contacter
+                    </h5>
+                    <p>
+                        Pour toute question concernant cette politique de confidentialité ou pour exercer vos droits, 
+                        contactez-nous :
+                    </p>
+                    <div class="d-flex justify-content-center gap-4 flex-wrap">
+                        <div>
+                            <i class="bi bi-envelope-fill text-primary fs-4"></i>
+                            <p class="mb-0"><a href="mailto:contact@paracare.ma">contact@paracare.ma</a></p>
+                        </div>
+                        <div>
+                            <i class="bi bi-telephone-fill text-primary fs-4"></i>
+                            <p class="mb-0">+212 5XX XX XX XX</p>
+                        </div>
+                        <div>
+                            <i class="bi bi-geo-alt-fill text-primary fs-4"></i>
+                            <p class="mb-0">Casablanca, Maroc</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOUTON RETOUR -->
+            <div class="text-center">
+                <a href="/" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

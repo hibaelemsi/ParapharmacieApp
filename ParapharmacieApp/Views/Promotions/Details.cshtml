@@ -1,0 +1,267 @@
+@model ParapharmacieApp.Models.Promotion
+
+@{
+    ViewData["Title"] = "Détails de la promotion";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary mb-0">
+                    <i class="bi bi-percent"></i> @Model.Nom
+                </h2>
+                <div>
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- INFORMATIONS PRINCIPALES -->
+                <div class="col-md-8">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <i class="bi bi-info-circle"></i> Informations de la promotion
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl>
+                                        <dt><i class="bi bi-tag"></i> Nom</dt>
+                                        <dd class="fs-5">@Model.Nom</dd>
+
+                                        <dt><i class="bi bi-text-paragraph"></i> Description</dt>
+                                        <dd>@(Model.Description ?? "Aucune description")</dd>
+
+                                        <dt><i class="bi bi-calendar-event"></i> Période</dt>
+                                        <dd>
+                                            Du <strong>@Model.DateDebut.ToString("dd/MM/yyyy")</strong><br>
+                                            au <strong>@Model.DateFin.ToString("dd/MM/yyyy")</strong>
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl>
+                                        <dt><i class="bi bi-percent"></i> Réduction</dt>
+                                        <dd>
+                                            @if (Model.TypeReduction == ParapharmacieApp.Models.TypeReduction.Pourcentage)
+                                            {
+                                                <span class="badge bg-danger fs-4">-@Model.Valeur%</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark fs-4">-@Model.Valeur.ToString("N0") MAD</span>
+                                            }
+                                        </dd>
+
+                                        <dt><i class="bi bi-key"></i> Code promo</dt>
+                                        <dd>
+                                            @if (!string.IsNullOrEmpty(Model.CodePromo))
+                                            {
+                                                <code class="fs-5 bg-light p-2 rounded">@Model.CodePromo</code>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Pas de code (automatique)</span>
+                                            }
+                                        </dd>
+
+                                        <dt><i class="bi bi-cart"></i> Montant minimum</dt>
+                                        <dd>
+                                            @if (Model.MontantMinimum.HasValue)
+                                            {
+                                                <span>@Model.MontantMinimum.Value.ToString("N2") MAD</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">Aucun</span>
+                                            }
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PRODUITS CONCERNÉS -->
+                    @if (Model.PromotionProduits.Any())
+                    {
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-success text-white">
+                                <i class="bi bi-box-seam"></i> Produits concernés (@Model.PromotionProduits.Count)
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Produit</th>
+                                            <th>Catégorie</th>
+                                            <th class="text-end">Prix normal</th>
+                                            <th class="text-end">Prix promo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var pp in Model.PromotionProduits)
+                                        {
+                                            var prixPromo = Model.TypeReduction == ParapharmacieApp.Models.TypeReduction.Pourcentage
+                                                ? pp.Produit.Prix * (1 - Model.Valeur / 100)
+                                                : pp.Produit.Prix - Model.Valeur;
+                                            <tr>
+                                                <td>
+                                                    <strong>@pp.Produit.Nom</strong>
+                                                </td>
+                                                <td>@pp.Produit.Categorie?.Nom</td>
+                                                <td class="text-end text-decoration-line-through text-muted">
+                                                    @pp.Produit.Prix.ToString("N2") MAD
+                                                </td>
+                                                <td class="text-end text-success fw-bold">
+                                                    @prixPromo.ToString("N2") MAD
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- CATÉGORIES CONCERNÉES -->
+                    @if (Model.PromotionCategories.Any())
+                    {
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-header bg-info text-white">
+                                <i class="bi bi-folder"></i> Catégories concernées (@Model.PromotionCategories.Count)
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var pc in Model.PromotionCategories)
+                                    {
+                                        <span class="badge bg-primary fs-6">
+                                            <i class="bi bi-folder"></i> @pc.Categorie.Nom
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!Model.PromotionProduits.Any() && !Model.PromotionCategories.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Cette promotion s'applique à <strong>tous les produits</strong>.
+                        </div>
+                    }
+                </div>
+
+                <!-- STATUT ET STATISTIQUES -->
+                <div class="col-md-4">
+                    <!-- STATUT -->
+                    <div class="card shadow-sm mb-4 @(Model.EstValide ? "border-success" : "border-secondary")">
+                        <div class="card-header @(Model.EstValide ? "bg-success" : "bg-secondary") text-white text-center">
+                            <i class="bi bi-check-circle"></i> Statut
+                        </div>
+                        <div class="card-body text-center">
+                            @switch (Model.StatutTexte)
+                            {
+                                case "Active":
+                                    <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                                    <h4 class="text-success mt-2">Active</h4>
+                                    break;
+                                case "À venir":
+                                    <i class="bi bi-calendar-event text-info" style="font-size: 4rem;"></i>
+                                    <h4 class="text-info mt-2">À venir</h4>
+                                    <p class="text-muted">Commence le @Model.DateDebut.ToString("dd/MM/yyyy")</p>
+                                    break;
+                                case "Expirée":
+                                    <i class="bi bi-clock-history text-secondary" style="font-size: 4rem;"></i>
+                                    <h4 class="text-secondary mt-2">Expirée</h4>
+                                    <p class="text-muted">Terminée le @Model.DateFin.ToString("dd/MM/yyyy")</p>
+                                    break;
+                                case "Inactive":
+                                    <i class="bi bi-x-circle text-dark" style="font-size: 4rem;"></i>
+                                    <h4 class="text-dark mt-2">Inactive</h4>
+                                    break;
+                                case "Épuisée":
+                                    <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                                    <h4 class="text-warning mt-2">Épuisée</h4>
+                                    break;
+                            }
+                        </div>
+                    </div>
+
+                    <!-- STATISTIQUES -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-dark text-white">
+                            <i class="bi bi-bar-chart"></i> Statistiques
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-3">
+                                <span><i class="bi bi-hash"></i> Utilisations</span>
+                                <strong>@Model.NombreUtilisations</strong>
+                            </div>
+                            @if (Model.NombreUtilisationsMax.HasValue)
+                            {
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span><i class="bi bi-speedometer"></i> Maximum</span>
+                                    <strong>@Model.NombreUtilisationsMax</strong>
+                                </div>
+                                <div class="progress mb-3">
+                                    @{
+                                        var pourcentageUtilisation = (Model.NombreUtilisations * 100) / Model.NombreUtilisationsMax.Value;
+                                    }
+                                    <div class="progress-bar @(pourcentageUtilisation >= 90 ? "bg-danger" : "bg-success")" 
+                                         style="width: @pourcentageUtilisation%">
+                                        @pourcentageUtilisation%
+                                    </div>
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between">
+                                <span><i class="bi bi-calendar-plus"></i> Créée le</span>
+                                <strong>@Model.DateCreation.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <i class="bi bi-lightning"></i> Actions
+                        </div>
+                        <div class="card-body d-grid gap-2">
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <button type="button" class="btn @(Model.EstActive ? "btn-outline-secondary" : "btn-outline-success")" 
+                                    onclick="toggleActive(@Model.Id)">
+                                <i class="bi @(Model.EstActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                @(Model.EstActive ? "Désactiver" : "Activer")
+                            </button>
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleActive(id) {
+            fetch(`/Promotions/ToggleActive/${id}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+    </script>
+}

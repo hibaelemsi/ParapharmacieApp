@@ -1,0 +1,258 @@
+@model ParapharmacieApp.Models.Client
+
+@{
+    ViewData["Title"] = $"Client - {Model.Nom}";
+    decimal totalAchats = ViewBag.TotalAchats;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-person-circle"></i> @Model.Nom
+        </h2>
+        <div>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Modifier
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- INFORMATIONS CLIENT -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-person"></i> Informations
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID</dt>
+                        <dd class="col-sm-8">#@Model.Id</dd>
+
+                        <dt class="col-sm-4">Nom</dt>
+                        <dd class="col-sm-8"><strong>@Model.Nom</strong></dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Email))
+                            {
+                                <a href="mailto:@Model.Email">@Model.Email</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Non renseigné</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Téléphone</dt>
+                        <dd class="col-sm-8">@(Model.Telephone ?? "Non renseigné")</dd>
+
+                        <dt class="col-sm-4">Adresse</dt>
+                        <dd class="col-sm-8">@(Model.Adresse ?? "Non renseignée")</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- STATISTIQUES CLIENT -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-graph-up"></i> Statistiques
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h3 class="text-primary mb-0">@Model.CommandesClients.Count</h3>
+                            <small class="text-muted">Commandes</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-success mb-0">@totalAchats.ToString("N2")</h3>
+                            <small class="text-muted">MAD dépensés</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POINTS FIDÉLITÉ -->
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <i class="bi bi-star-fill"></i> Points Fidélité
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="mb-3" id="pointsDisplay">@(Model.PointsFidelite ?? 0)</h2>
+                    <div class="input-group">
+                        <input type="number" id="pointsInput" class="form-control" placeholder="Points à ajouter" min="1" value="10">
+                        <button class="btn btn-success" onclick="ajouterPoints(@Model.Id)">
+                            <i class="bi bi-plus"></i> Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORIQUE DES COMMANDES -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bag"></i> Historique des commandes</span>
+                    <span class="badge bg-light text-dark">@Model.CommandesClients.Count commande(s)</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.CommandesClients.Any())
+                    {
+                        <div class="accordion" id="accordionCommandes">
+                            @foreach (var commande in Model.CommandesClients.OrderByDescending(c => c.DateCommande))
+                            {
+                                var totalCmd = commande.DetailsCommandeClients.Sum(d => d.Quantite * d.PrixUnit - (d.Remise ?? 0));
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cmd-@commande.Id">
+                                            <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                                <span>
+                                                    <strong>#@commande.Id</strong> - @commande.DateCommande.ToString("dd/MM/yyyy HH:mm")
+                                                </span>
+                                                <span>
+                                                    @if (commande.Statut == "En attente")
+                                                    {
+                                                        <span class="badge bg-warning text-dark">En attente</span>
+                                                    }
+                                                    else if (commande.Statut == "En cours")
+                                                    {
+                                                        <span class="badge bg-info">En cours</span>
+                                                    }
+                                                    else if (commande.Statut == "Livrée")
+                                                    {
+                                                        <span class="badge bg-success">Livrée</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">Annulée</span>
+                                                    }
+                                                    <span class="badge bg-primary ms-2">@totalCmd.ToString("N2") MAD</span>
+                                                </span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="cmd-@commande.Id" class="accordion-collapse collapse" data-bs-parent="#accordionCommandes">
+                                        <div class="accordion-body">
+                                            <!-- Actions sur la commande -->
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Changer le statut :</label>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn @(commande.Statut == "En attente" ? "btn-warning" : "btn-outline-warning")" 
+                                                            onclick="updateStatut(@commande.Id, 'En attente')">En attente</button>
+                                                    <button class="btn @(commande.Statut == "En cours" ? "btn-info" : "btn-outline-info")" 
+                                                            onclick="updateStatut(@commande.Id, 'En cours')">En cours</button>
+                                                    <button class="btn @(commande.Statut == "Livrée" ? "btn-success" : "btn-outline-success")" 
+                                                            onclick="updateStatut(@commande.Id, 'Livrée')">Livrée</button>
+                                                    <button class="btn @(commande.Statut == "Annulée" ? "btn-danger" : "btn-outline-danger")" 
+                                                            onclick="updateStatut(@commande.Id, 'Annulée')">Annulée</button>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Liste des produits -->
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Produit</th>
+                                                        <th class="text-center">Qté</th>
+                                                        <th class="text-end">Prix</th>
+                                                        <th class="text-end">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var detail in commande.DetailsCommandeClients)
+                                                    {
+                                                        <tr>
+                                                            <td>@detail.Produit.Nom</td>
+                                                            <td class="text-center">@detail.Quantite</td>
+                                                            <td class="text-end">@detail.PrixUnit.ToString("N2") MAD</td>
+                                                            <td class="text-end">@((detail.Quantite * detail.PrixUnit).ToString("N2")) MAD</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr class="table-dark">
+                                                        <td colspan="3" class="text-end fw-bold">TOTAL</td>
+                                                        <td class="text-end fw-bold">@totalCmd.ToString("N2") MAD</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-bag-x fs-1"></i>
+                            <p class="mt-2">Aucune commande pour ce client</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-header bg-success text-white">
+            <i class="bi bi-check-circle me-2"></i>
+            <strong class="me-auto">Succès</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function ajouterPoints(clientId) {
+            const points = parseInt(document.getElementById('pointsInput').value) || 0;
+            if (points <= 0) {
+                alert('Veuillez entrer un nombre de points valide');
+                return;
+            }
+
+            fetch('/Clients/AjouterPoints', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${clientId}&points=${points}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('pointsDisplay').textContent = data.nouveauTotal;
+                    document.getElementById('toastMessage').textContent = data.message;
+                    new bootstrap.Toast(document.getElementById('toast')).show();
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+
+        function updateStatut(commandeId, statut) {
+            fetch('/Clients/UpdateStatutCommande', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `commandeId=${commandeId}&statut=${statut}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('toastMessage').textContent = data.message;
+                    new bootstrap.Toast(document.getElementById('toast')).show();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    </script>
+}

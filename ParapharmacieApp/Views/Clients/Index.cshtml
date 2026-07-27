@@ -1,0 +1,199 @@
+@model IEnumerable<ParapharmacieApp.Models.Client>
+
+@{
+    ViewData["Title"] = "Gestion des Clients";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalItems = ViewBag.TotalItems;
+    string? search = ViewBag.Search;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-people-fill"></i> Gestion des Clients
+        </h2>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-x-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- STATISTIQUES -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center bg-primary text-white">
+                <div class="card-body">
+                    <h3 class="mb-0">@ViewBag.TotalClients</h3>
+                    <small>Total Clients</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center bg-success text-white">
+                <div class="card-body">
+                    <h3 class="mb-0">@ViewBag.ClientsActifs</h3>
+                    <small>Clients Actifs</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center bg-info text-white">
+                <div class="card-body">
+                    <h3 class="mb-0">@ViewBag.TotalCommandes</h3>
+                    <small>Total Commandes</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center bg-warning text-dark">
+                <div class="card-body">
+                    <h3 class="mb-0">@ViewBag.TotalPointsFidelite</h3>
+                    <small>Points Fidélité</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRE DE RECHERCHE -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Rechercher un client</label>
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Nom, email ou téléphone..." value="@search" />
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i> Rechercher
+                        </button>
+                        @if (!string.IsNullOrEmpty(search))
+                        {
+                            <a href="/Clients" class="btn btn-outline-secondary">Réinitialiser</a>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="text-muted">@totalItems client(s) trouvé(s)</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLEAU DES CLIENTS -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Client</th>
+                            <th>Contact</th>
+                            <th>Adresse</th>
+                            <th class="text-center">Commandes</th>
+                            <th class="text-center">Points Fidélité</th>
+                            <th style="width: 180px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var client in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@client.Nom</strong>
+                                    <br><small class="text-muted">ID: @client.Id</small>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(client.Email))
+                                    {
+                                        <a href="mailto:@client.Email"><i class="bi bi-envelope"></i> @client.Email</a><br>
+                                    }
+                                    @if (!string.IsNullOrEmpty(client.Telephone))
+                                    {
+                                        <span><i class="bi bi-telephone"></i> @client.Telephone</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(client.Adresse))
+                                    {
+                                        <small><i class="bi bi-geo-alt"></i> @client.Adresse</small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">Non renseignée</small>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (client.CommandesClients.Any())
+                                    {
+                                        <span class="badge bg-success fs-6">@client.CommandesClients.Count</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">0</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-warning text-dark fs-6">
+                                        <i class="bi bi-star-fill"></i> @(client.PointsFidelite ?? 0)
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@client.Id" class="btn btn-info text-white" title="Détails">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@client.Id" class="btn btn-warning" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@client.Id" class="btn btn-outline-danger" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-4 text-center">
+            <i class="bi bi-info-circle"></i> Aucun client trouvé.
+        </div>
+    }
+
+    <!-- PAGINATION -->
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" href="/Clients?page=@(currentPage - 1)@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">Précédent</a>
+                </li>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="/Clients?page=@i@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">@i</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link" href="/Clients?page=@(currentPage + 1)@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

@@ -1,0 +1,162 @@
+@model IEnumerable<ParapharmacieApp.Models.Fournisseur>
+
+@{
+    ViewData["Title"] = "Gestion des Fournisseurs";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-truck"></i> Gestion des Fournisseurs
+        </h2>
+        <div>
+            <a asp-action="Dashboard" class="btn btn-info text-white">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nouveau Fournisseur
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- BARRE DE RECHERCHE -->
+    <form method="get" class="mb-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher par nom ou email..." value="@ViewBag.Search" />
+                    <button class="btn btn-outline-primary" type="submit">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                    @if (!string.IsNullOrEmpty(ViewBag.Search))
+                    {
+                        <a href="/Fournisseurs" class="btn btn-outline-secondary">Réinitialiser</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- BOUTONS D'ACTION -->
+    <div class="mb-3 d-flex gap-2 flex-wrap">
+        <a href="/CommandesFournisseur" class="btn btn-success">
+            <i class="bi bi-cart"></i> Voir les Commandes
+        </a>
+        <a href="/Fournisseurs/ExportPdf" class="btn btn-danger">
+            <i class="bi bi-file-earmark-pdf"></i> Export PDF
+        </a>
+        <a href="/Fournisseurs/ExportExcel" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
+        </a>
+    </div>
+
+    <!-- TABLEAU DES FOURNISSEURS -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>Adresse</th>
+                        <th>Commandes</th>
+                        <th style="width: 250px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                <a href="/Fournisseurs/Details/@item.Id" class="text-decoration-none">
+                                    @item.Nom
+                                </a>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Telephone))
+                                {
+                                    <a href="tel:@item.Telephone">@item.Telephone</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Email))
+                                {
+                                    <a href="mailto:@item.Email">@item.Email</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@(item.Adresse ?? "-")</td>
+                            <td>
+                                <a href="/CommandesFournisseur?fournisseurId=@item.Id" class="badge bg-info text-white text-decoration-none">
+                                    @item.CommandesFournisseurs.Count commande(s)
+                                </a>
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white" title="Détails">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                <a href="/CommandesFournisseur/Create?fournisseurId=@item.Id" class="btn btn-success btn-sm" title="Nouvelle commande">
+                                    <i class="bi bi-cart-plus"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-4 text-center">
+            <i class="bi bi-info-circle"></i> Aucun fournisseur trouvé.
+            <br>
+            <a href="/Fournisseurs/Create" class="btn btn-primary mt-2">
+                <i class="bi bi-plus-circle"></i> Ajouter un fournisseur
+            </a>
+        </div>
+    }
+
+    <!-- STATISTIQUES RAPIDES -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <span class="me-4">
+                        <i class="bi bi-truck text-primary"></i>
+                        <strong>@Model.Count()</strong> fournisseur(s)
+                    </span>
+                    <span class="me-4">
+                        <i class="bi bi-cart-check text-success"></i>
+                        <strong>@Model.Sum(f => f.CommandesFournisseurs.Count)</strong> commande(s) totales
+                    </span>
+                    <a href="/Fournisseurs/Dashboard" class="btn btn-sm btn-outline-info">
+                        <i class="bi bi-bar-chart"></i> Voir les statistiques détaillées
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

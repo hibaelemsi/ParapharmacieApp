@@ -1,0 +1,337 @@
+@{
+    ViewData["Title"] = "Dashboard Fournisseurs";
+    var totalFournisseurs = (int)ViewBag.TotalFournisseurs;
+    var totalCommandes = (int)ViewBag.TotalCommandes;
+    var montantTotal = (decimal)ViewBag.MontantTotal;
+    var topFournisseurs = ViewBag.TopFournisseurs as IEnumerable<dynamic>;
+    var commandesParMois = ViewBag.CommandesParMois as IEnumerable<dynamic>;
+    var commandesEnAttente = ViewBag.CommandesEnAttente as IEnumerable<ParapharmacieApp.Models.CommandesFournisseur>;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">
+            <i class="bi bi-speedometer2"></i> Dashboard Fournisseurs
+        </h2>
+        <div>
+            <a href="/Fournisseurs" class="btn btn-outline-primary">
+                <i class="bi bi-list"></i> Liste des fournisseurs
+            </a>
+            <a href="/Fournisseurs/ExportPdf" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </a>
+            <a href="/Fournisseurs/ExportExcel" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- CARTES STATISTIQUES -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Fournisseurs</h6>
+                            <h2 class="mb-0">@totalFournisseurs</h2>
+                        </div>
+                        <i class="bi bi-truck fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-primary border-0">
+                    <a href="/Fournisseurs" class="text-white text-decoration-none">
+                        <small>Voir tous <i class="bi bi-arrow-right"></i></small>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Commandes Totales</h6>
+                            <h2 class="mb-0">@totalCommandes</h2>
+                        </div>
+                        <i class="bi bi-cart-check fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-success border-0">
+                    <a href="/CommandesFournisseur" class="text-white text-decoration-none">
+                        <small>Voir les commandes <i class="bi bi-arrow-right"></i></small>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Montant Total Achats</h6>
+                            <h2 class="mb-0">@montantTotal.ToString("N0") MAD</h2>
+                        </div>
+                        <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-info border-0">
+                    <small>Tous les achats fournisseurs</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- TOP FOURNISSEURS -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-trophy"></i> Top 5 Fournisseurs (par montant)
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Fournisseur</th>
+                                <th class="text-center">Commandes</th>
+                                <th class="text-end">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (topFournisseurs != null)
+                            {
+                                int rank = 1;
+                                foreach (var item in topFournisseurs)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (rank == 1)
+                                            {
+                                                <span class="badge bg-warning text-dark">?? 1</span>
+                                            }
+                                            else if (rank == 2)
+                                            {
+                                                <span class="badge bg-secondary">?? 2</span>
+                                            }
+                                            else if (rank == 3)
+                                            {
+                                                <span class="badge bg-orange" style="background-color: #cd7f32;">?? 3</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">@rank</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="/Fournisseurs/Details/@item.Fournisseur.Id" class="text-decoration-none">
+                                                <strong>@item.Fournisseur.Nom</strong>
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">
+                                                @if (item.DerniereCommande != null)
+                                                {
+                                                    @:Dernière: @(((DateTime)item.DerniereCommande).ToString("dd/MM/yyyy"))
+                                                }
+                                            </small>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary">@item.NbCommandes</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-success">
+                                            @(((decimal)item.MontantTotal).ToString("N2")) MAD
+                                        </td>
+                                    </tr>
+                                    rank++;
+                                }
+                            }
+                        </tbody>
+                    </table>
+                    @if (topFournisseurs == null || !topFournisseurs.Any())
+                    {
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1"></i>
+                            <p>Aucune donnée disponible</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- COMMANDES EN ATTENTE -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning text-dark">
+                    <i class="bi bi-clock-history"></i> Commandes en attente
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>N°</th>
+                                <th>Fournisseur</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (commandesEnAttente != null && commandesEnAttente.Any())
+                            {
+                                foreach (var cmd in commandesEnAttente)
+                                {
+                                    <tr>
+                                        <td><strong>#@cmd.Id</strong></td>
+                                        <td>@cmd.Fournisseur?.Nom</td>
+                                        <td>@cmd.DateCommande.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @if (cmd.Statut == "En attente")
+                                            {
+                                                <span class="badge bg-warning text-dark">@cmd.Statut</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-info">@cmd.Statut</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <a href="/CommandesFournisseur/Details/@cmd.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-success py-4">
+                                        <i class="bi bi-check-circle fs-1"></i>
+                                        <p>Aucune commande en attente</p>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <a href="/CommandesFournisseur" class="btn btn-sm btn-outline-primary">
+                        Voir toutes les commandes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRAPHIQUE DES COMMANDES PAR MOIS -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <i class="bi bi-bar-chart"></i> Évolution des commandes (6 derniers mois)
+                </div>
+                <div class="card-body">
+                    <canvas id="chartCommandes" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS RAPIDES -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <i class="bi bi-lightning"></i> Actions rapides
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-2">
+                            <a href="/Fournisseurs/Create" class="btn btn-primary w-100 py-3">
+                                <i class="bi bi-plus-circle fs-4 d-block mb-1"></i>
+                                Nouveau fournisseur
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="/CommandesFournisseur/Create" class="btn btn-success w-100 py-3">
+                                <i class="bi bi-cart-plus fs-4 d-block mb-1"></i>
+                                Nouvelle commande
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="/Fournisseurs/ExportPdf" class="btn btn-danger w-100 py-3">
+                                <i class="bi bi-file-earmark-pdf fs-4 d-block mb-1"></i>
+                                Exporter en PDF
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="/Fournisseurs/ExportExcel" class="btn btn-success w-100 py-3">
+                                <i class="bi bi-file-earmark-excel fs-4 d-block mb-1"></i>
+                                Exporter en Excel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Données pour le graphique
+            var moisNoms = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+            @{
+                var jsonData = "[]";
+                if (commandesParMois != null && commandesParMois.Any())
+                {
+                    var liste = commandesParMois.Select(x => new { Mois = (int)x.Mois, NbCommandes = (int)x.NbCommandes }).ToList();
+                    jsonData = System.Text.Json.JsonSerializer.Serialize(liste);
+                }
+            }
+            var donnees = @Html.Raw(jsonData);
+            
+            var labels = donnees.map(d => moisNoms[d.Mois - 1]);
+            var values = donnees.map(d => d.NbCommandes);
+            
+            if (labels.length === 0) {
+                labels = ['Pas de données'];
+                values = [0];
+            }
+
+            var ctx = document.getElementById('chartCommandes').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Nombre de commandes',
+                        data: values,
+                        backgroundColor: 'rgba(78, 205, 196, 0.7)',
+                        borderColor: 'rgba(78, 205, 196, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

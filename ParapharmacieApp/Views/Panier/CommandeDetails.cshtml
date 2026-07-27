@@ -1,0 +1,174 @@
+@model ParapharmacieApp.Models.CommandesClient
+
+@{
+    ViewData["Title"] = $"Commande #{Model.Id}";
+    var client = ViewBag.Client as ParapharmacieApp.Models.Client;
+    var total = Model.DetailsCommandeClients.Sum(d => d.Quantite * d.PrixUnit - (d.Remise ?? 0));
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-receipt"></i> Commande #@Model.Id
+        </h2>
+        <a href="/Panier/MesCommandes" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à mes commandes
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- INFORMATIONS COMMANDE -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-info-circle"></i> Informations
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">N° Commande</dt>
+                        <dd class="col-sm-7"><strong>#@Model.Id</strong></dd>
+
+                        <dt class="col-sm-5">Date</dt>
+                        <dd class="col-sm-7">@Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+                        <dt class="col-sm-5">Statut</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.Statut == "En attente")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass-split"></i> En attente
+                                </span>
+                            }
+                            else if (Model.Statut == "En cours")
+                            {
+                                <span class="badge bg-info">
+                                    <i class="bi bi-truck"></i> En cours de livraison
+                                </span>
+                            }
+                            else if (Model.Statut == "Livrée")
+                            {
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Livrée
+                                </span>
+                            }
+                            else if (Model.Statut == "Annulée")
+                            {
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Annulée
+                                </span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <i class="bi bi-truck"></i> Livraison
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>@client?.Nom</strong></p>
+                    <p class="mb-1"><i class="bi bi-telephone"></i> @client?.Telephone</p>
+                    <p class="mb-0"><i class="bi bi-geo-alt"></i> @client?.Adresse</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-1">Total de la commande</h6>
+                    <h2 class="text-primary mb-0">@total.ToString("N2") MAD</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- DÉTAILS PRODUITS -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-box"></i> Produits commandés (@Model.DetailsCommandeClients.Count)
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 80px;">Image</th>
+                                <th>Produit</th>
+                                <th class="text-center">Qté</th>
+                                <th class="text-end">Prix unit.</th>
+                                <th class="text-end">Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var detail in Model.DetailsCommandeClients)
+                            {
+                                var sousTotal = detail.Quantite * detail.PrixUnit - (detail.Remise ?? 0);
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(detail.Produit.ImagePath))
+                                        {
+                                            <img src="@detail.Produit.ImagePath" class="rounded" style="width:60px; height:60px; object-fit:cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width:60px;height:60px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <strong>@detail.Produit.Nom</strong>
+                                        <br><small class="text-muted">@detail.Produit.Categorie?.Nom</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">@detail.Quantite</span>
+                                    </td>
+                                    <td class="text-end">@detail.PrixUnit.ToString("N2") MAD</td>
+                                    <td class="text-end fw-bold">@sousTotal.ToString("N2") MAD</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-dark">
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold">TOTAL</td>
+                                <td class="text-end fw-bold fs-5">@total.ToString("N2") MAD</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUIVI DE COMMANDE -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <i class="bi bi-geo-alt"></i> Suivi de la commande
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between position-relative" style="padding: 0 40px;">
+                        <div class="position-absolute" style="top: 15px; left: 60px; right: 60px; height: 3px; background: #e9ecef; z-index: 0;"></div>
+                        
+                        <div class="text-center position-relative" style="z-index: 1;">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Statut != "Annulée" ? "bg-success text-white" : "bg-secondary text-white")" style="width: 35px; height: 35px;">
+                                <i class="bi bi-check"></i>
+                            </div>
+                            <small>Confirmée</small>
+                        </div>
+                        
+                        <div class="text-center position-relative" style="z-index: 1;">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Statut == "En cours" || Model.Statut == "Livrée" ? "bg-success text-white" : "bg-light")" style="width: 35px; height: 35px;">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <small>En livraison</small>
+                        </div>
+                        
+                        <div class="text-center position-relative" style="z-index: 1;">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 @(Model.Statut == "Livrée" ? "bg-success text-white" : "bg-light")" style="width: 35px; height: 35px;">
+                                <i class="bi bi-house-check"></i>
+                            </div>
+                            <small>Livrée</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

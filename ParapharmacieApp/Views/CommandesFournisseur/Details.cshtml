@@ -1,0 +1,183 @@
+@model ParapharmacieApp.Models.CommandesFournisseur
+
+@{
+    ViewData["Title"] = $"Commande #{Model.Id}";
+    var total = Model.DetailsCommandeFournisseurs.Sum(d => d.QuantiteCommandee * d.PrixAchat);
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-receipt"></i> Commande #@Model.Id
+        </h2>
+        <a href="/CommandesFournisseur" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- INFORMATIONS COMMANDE -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-info-circle"></i> Informations
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">N° Commande</dt>
+                        <dd class="col-sm-7"><strong>#@Model.Id</strong></dd>
+
+                        <dt class="col-sm-5">Date</dt>
+                        <dd class="col-sm-7">@Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+                        <dt class="col-sm-5">Fournisseur</dt>
+                        <dd class="col-sm-7">
+                            <strong>@Model.Fournisseur.Nom</strong>
+                            @if (!string.IsNullOrEmpty(Model.Fournisseur.Telephone))
+                            {
+                                <br><small><i class="bi bi-telephone"></i> @Model.Fournisseur.Telephone</small>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Fournisseur.Email))
+                            {
+                                <br><small><i class="bi bi-envelope"></i> @Model.Fournisseur.Email</small>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-5">Statut</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.Statut == "En attente")
+                            {
+                                <span class="badge bg-warning text-dark fs-6">
+                                    <i class="bi bi-hourglass-split"></i> En attente
+                                </span>
+                            }
+                            else if (Model.Statut == "Livrée")
+                            {
+                                <span class="badge bg-success fs-6">
+                                    <i class="bi bi-check-circle"></i> Livrée
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger fs-6">
+                                    <i class="bi bi-x-circle"></i> Annulée
+                                </span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+                @if (Model.Statut == "En attente")
+                {
+                    <div class="card-footer">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success" onclick="updateStatut(@Model.Id, 'Livrée')">
+                                <i class="bi bi-check-lg"></i> Marquer comme Livrée
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="updateStatut(@Model.Id, 'Annulée')">
+                                <i class="bi bi-x-lg"></i> Annuler la commande
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- TOTAL -->
+            <div class="card shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-1">Total de la commande</h6>
+                    <h2 class="text-primary mb-0">@total.ToString("N2") MAD</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- DÉTAILS PRODUITS -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-box"></i> Produits commandés (@Model.DetailsCommandeFournisseurs.Count)
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produit</th>
+                                <th>Référence</th>
+                                <th class="text-center">Quantité</th>
+                                <th class="text-end">Prix unitaire</th>
+                                <th class="text-end">Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var detail in Model.DetailsCommandeFournisseurs)
+                            {
+                                var sousTotal = detail.QuantiteCommandee * detail.PrixAchat;
+                                <tr>
+                                    <td>
+                                        <strong>@detail.Produit.Nom</strong>
+                                        <br><small class="text-muted">@detail.Produit.Categorie?.Nom</small>
+                                    </td>
+                                    <td><code>@detail.Produit.Reference</code></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary fs-6">@detail.QuantiteCommandee</span>
+                                    </td>
+                                    <td class="text-end">@detail.PrixAchat.ToString("N2") MAD</td>
+                                    <td class="text-end fw-bold">@sousTotal.ToString("N2") MAD</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-dark">
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold">TOTAL</td>
+                                <td class="text-end fw-bold fs-5">@total.ToString("N2") MAD</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            @if (Model.Statut == "Livrée")
+            {
+                <div class="alert alert-success mt-3">
+                    <i class="bi bi-check-circle"></i>
+                    <strong>Commande livrée !</strong> Les stocks des produits ont été mis à jour automatiquement.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-header">
+            <i class="bi bi-check-circle text-success me-2"></i>
+            <strong class="me-auto">Commande</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatut(id, statut) {
+            if (!confirm(`Voulez-vous vraiment marquer cette commande comme "${statut}" ?`)) return;
+
+            fetch('/CommandesFournisseur/UpdateStatut', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${id}&statut=${statut}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('toastMessage').textContent = data.message;
+                    new bootstrap.Toast(document.getElementById('toast')).show();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    </script>
+}

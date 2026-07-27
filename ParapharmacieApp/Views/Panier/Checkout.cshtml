@@ -1,0 +1,241 @@
+@model ParapharmacieApp.Models.Panier
+
+@{
+    ViewData["Title"] = "Finaliser ma commande";
+    var client = ViewBag.Client as ParapharmacieApp.Models.Client;
+    var items = Model?.PanierItems?.ToList() ?? new List<ParapharmacieApp.Models.PanierItem>();
+    var total = items.Sum(i => i.Quantite * (i.PrixUnit ?? i.Produit.Prix));
+    
+    // Vérifier si le nom est vide ou contient un @@ (email)
+    var nomClient = client?.Nom;
+    if (string.IsNullOrEmpty(nomClient) || nomClient.Contains("@@"))
+    {
+        nomClient = "";
+    }
+}
+
+<div class="container py-4">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-credit-card"></i> Finaliser ma commande
+    </h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-x-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form id="checkoutForm" method="post" asp-action="PasserCommande">
+        <input type="hidden" name="modePaiement" id="modePaiementInput" value="livraison">
+        
+        <div class="row">
+            <!-- INFORMATIONS DE LIVRAISON -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <i class="bi bi-truck"></i> Informations de livraison
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nom complet *</label>
+                            <input type="text" name="nom" id="nom" class="form-control" 
+                                   value="@nomClient" 
+                                   placeholder="Entrez votre nom complet" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email" id="email" class="form-control" 
+                                   value="@client?.Email" readonly 
+                                   style="background-color: #f8f9fa;">
+                            <small class="text-muted">L'email ne peut pas être modifié</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Téléphone *</label>
+                            <input type="tel" name="telephone" id="telephone" class="form-control" 
+                                   value="@client?.Telephone" 
+                                   placeholder="Ex: 0612345678" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Adresse de livraison *</label>
+                            <textarea name="adresseLivraison" id="adresseLivraison" class="form-control" rows="3" 
+                                      placeholder="Adresse complète (rue, ville, code postal...)" required>@client?.Adresse</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="bi bi-wallet2"></i> Mode de paiement
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-3 p-3 border rounded border-success bg-light" id="optionLivraison">
+                            <input class="form-check-input" type="radio" name="paiementRadio" id="paiementLivraison" value="livraison" checked>
+                            <label class="form-check-label w-100" for="paiementLivraison">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="bi bi-cash-stack text-success fs-4 me-2"></i>
+                                        <strong>Paiement à la livraison</strong>
+                                    </span>
+                                    <span class="badge bg-success">Recommandé</span>
+                                </div>
+                                <small class="text-muted d-block mt-1">Payez en espèces à la réception de votre commande</small>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check p-3 border rounded" id="optionCarte">
+                            <input class="form-check-input" type="radio" name="paiementRadio" id="paiementCarte" value="carte">
+                            <label class="form-check-label w-100" for="paiementCarte">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span>
+                                        <i class="bi bi-credit-card text-primary fs-4 me-2"></i>
+                                        <strong>Paiement par carte bancaire</strong>
+                                    </span>
+                                    <span>
+                                        <img src="https://img.icons8.com/color/32/visa.png" alt="Visa" class="me-1">
+                                        <img src="https://img.icons8.com/color/32/mastercard.png" alt="Mastercard">
+                                    </span>
+                                </div>
+                                <small class="text-muted d-block mt-1">Paiement sécurisé - Facture PDF générée automatiquement</small>
+                            </label>
+                        </div>
+
+                        <div id="infoCarteTest" class="alert alert-info mt-3" style="display: none;">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Mode Test :</strong> Utilisez la carte <code>4242 4242 4242 4242</code> avec n'importe quelle date future et CVC.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RÉCAPITULATIF DE LA COMMANDE -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm sticky-top" style="top: 100px;">
+                    <div class="card-header bg-dark text-white">
+                        <i class="bi bi-receipt"></i> Votre commande (@items.Count article(s))
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var item in items)
+                            {
+                                var sousTotal = item.Quantite * (item.PrixUnit ?? item.Produit.Prix);
+                                <li class="list-group-item d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(item.Produit.ImagePath))
+                                    {
+                                        <img src="@item.Produit.ImagePath" class="rounded me-3" style="width:50px; height:50px; object-fit:cover;">
+                                    }
+                                    <div class="flex-grow-1">
+                                        <strong>@item.Produit.Nom</strong>
+                                        <br><small class="text-muted">@item.Quantite x @((item.PrixUnit ?? item.Produit.Prix).ToString("N2")) MAD</small>
+                                    </div>
+                                    <span class="fw-bold">@sousTotal.ToString("N2") MAD</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Sous-total</span>
+                            <span>@total.ToString("N2") MAD</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Livraison</span>
+                            <span class="text-success">Gratuite</span>
+                        </div>
+                        @if (client?.PointsFidelite > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-info">
+                                <span><i class="bi bi-star-fill"></i> Points fidélité</span>
+                                <span>@client.PointsFidelite points</span>
+                            </div>
+                        }
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fw-bold fs-5">Total à payer</span>
+                            <span class="fw-bold fs-4 text-primary">@total.ToString("N2") MAD</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <small><i class="bi bi-gift"></i> Points à gagner</small>
+                            <small>+@((int)(total / 10)) points</small>
+                        </div>
+                        
+                        <!-- Bouton paiement à la livraison -->
+                        <button type="submit" id="btnPaiementLivraison" class="btn btn-success btn-lg w-100">
+                            <i class="bi bi-check-lg"></i> Confirmer la commande
+                        </button>
+                        
+                        <!-- Bouton paiement par carte -->
+                        <button type="button" id="btnPaiementCarte" class="btn btn-primary btn-lg w-100" style="display: none;">
+                            <i class="bi bi-lock"></i> Payer par carte sécurisée
+                        </button>
+                        
+                        <a href="/Panier" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="bi bi-arrow-left"></i> Retour au panier
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <!-- Formulaire caché pour le paiement par carte -->
+    <form id="stripeForm" method="post" action="/Paiement/CreerSessionStripe" style="display: none;">
+        <input type="hidden" name="adresseLivraison" id="stripeAdresse">
+        <input type="hidden" name="telephone" id="stripeTelephone">
+        <input type="hidden" name="nom" id="stripeNom">
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const radioLivraison = document.getElementById('paiementLivraison');
+            const radioCarte = document.getElementById('paiementCarte');
+            const btnLivraison = document.getElementById('btnPaiementLivraison');
+            const btnCarte = document.getElementById('btnPaiementCarte');
+            const optionLivraison = document.getElementById('optionLivraison');
+            const optionCarte = document.getElementById('optionCarte');
+            const infoCarteTest = document.getElementById('infoCarteTest');
+            const modePaiementInput = document.getElementById('modePaiementInput');
+
+            function updateUI() {
+                if (radioCarte.checked) {
+                    btnLivraison.style.display = 'none';
+                    btnCarte.style.display = 'block';
+                    optionCarte.classList.add('border-primary', 'bg-light');
+                    optionLivraison.classList.remove('border-success', 'bg-light');
+                    infoCarteTest.style.display = 'block';
+                    modePaiementInput.value = 'carte';
+                } else {
+                    btnLivraison.style.display = 'block';
+                    btnCarte.style.display = 'none';
+                    optionLivraison.classList.add('border-success', 'bg-light');
+                    optionCarte.classList.remove('border-primary', 'bg-light');
+                    infoCarteTest.style.display = 'none';
+                    modePaiementInput.value = 'livraison';
+                }
+            }
+
+            radioLivraison.addEventListener('change', updateUI);
+            radioCarte.addEventListener('change', updateUI);
+
+            // Paiement par carte - rediriger vers Stripe
+            btnCarte.addEventListener('click', function() {
+                const form = document.getElementById('checkoutForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                document.getElementById('stripeAdresse').value = document.getElementById('adresseLivraison').value;
+                document.getElementById('stripeTelephone').value = document.getElementById('telephone').value;
+                document.getElementById('stripeNom').value = document.getElementById('nom').value;
+
+                document.getElementById('stripeForm').submit();
+            });
+
+            updateUI();
+        });
+    </script>
+}

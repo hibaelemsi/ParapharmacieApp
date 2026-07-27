@@ -1,0 +1,97 @@
+@model ParapharmacieApp.Models.CommandesFournisseur
+
+@{
+    ViewData["Title"] = "Supprimer Commande";
+    var total = Model.DetailsCommandeFournisseurs.Sum(d => d.QuantiteCommandee * d.PrixAchat);
+}
+
+<div class="container">
+    <h2 class="text-danger mb-4">
+        <i class="bi bi-trash"></i> Supprimer la Commande #@Model.Id
+    </h2>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+        <strong>Attention !</strong> Êtes-vous sûr de vouloir supprimer cette commande ?
+        Cette action est irréversible.
+        @if (Model.Statut == "Livrée")
+        {
+            <br><span class="text-danger"><strong>Note :</strong> Cette commande a été livrée. La suppression ne modifiera pas les stocks.</span>
+        }
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <i class="bi bi-info-circle"></i> Informations de la commande
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">N° Commande</dt>
+                        <dd class="col-sm-7"><strong>#@Model.Id</strong></dd>
+
+                        <dt class="col-sm-5">Date</dt>
+                        <dd class="col-sm-7">@Model.DateCommande.ToString("dd/MM/yyyy à HH:mm")</dd>
+
+                        <dt class="col-sm-5">Fournisseur</dt>
+                        <dd class="col-sm-7">@Model.Fournisseur.Nom</dd>
+
+                        <dt class="col-sm-5">Statut</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.Statut == "En attente")
+                            {
+                                <span class="badge bg-warning text-dark">En attente</span>
+                            }
+                            else if (Model.Statut == "Livrée")
+                            {
+                                <span class="badge bg-success">Livrée</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Annulée</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-5">Nb. Produits</dt>
+                        <dd class="col-sm-7">@Model.DetailsCommandeFournisseurs.Count</dd>
+
+                        <dt class="col-sm-5">Total</dt>
+                        <dd class="col-sm-7"><strong class="text-primary">@total.ToString("N2") MAD</strong></dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Confirmer la suppression
+                        </button>
+                        <a href="/CommandesFournisseur" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <i class="bi bi-box"></i> Produits de cette commande
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var detail in Model.DetailsCommandeFournisseurs)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@detail.Produit.Nom</strong>
+                                <br><small class="text-muted">@detail.QuantiteCommandee x @detail.PrixAchat.ToString("N2") MAD</small>
+                            </div>
+                            <span class="badge bg-secondary">@((detail.QuantiteCommandee * detail.PrixAchat).ToString("N2")) MAD</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

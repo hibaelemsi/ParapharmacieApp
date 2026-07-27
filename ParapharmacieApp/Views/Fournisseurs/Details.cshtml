@@ -1,0 +1,233 @@
+@model ParapharmacieApp.Models.Fournisseur
+
+@{
+    ViewData["Title"] = "Détails Fournisseur";
+    var nbCommandes = (int)ViewBag.NbCommandes;
+    var montantTotal = (decimal)ViewBag.MontantTotal;
+    var derniereCommande = ViewBag.DerniereCommande as ParapharmacieApp.Models.CommandesFournisseur;
+    var produitsCommandes = ViewBag.ProduitsCommandes as IEnumerable<dynamic>;
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">
+            <i class="bi bi-truck"></i> @Model.Nom
+        </h2>
+        <div>
+            <a href="/Fournisseurs/Edit/@Model.Id" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Modifier
+            </a>
+            <a href="/CommandesFournisseur/Create?fournisseurId=@Model.Id" class="btn btn-success">
+                <i class="bi bi-cart-plus"></i> Nouvelle commande
+            </a>
+            <a href="/Fournisseurs" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- INFORMATIONS DU FOURNISSEUR -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-info-circle"></i> Informations
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Nom</dt>
+                        <dd class="col-sm-8"><strong>@Model.Nom</strong></dd>
+
+                        <dt class="col-sm-4">Téléphone</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Telephone))
+                            {
+                                <a href="tel:@Model.Telephone">@Model.Telephone</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Non renseigné</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.Email))
+                            {
+                                <a href="mailto:@Model.Email">@Model.Email</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Non renseigné</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Adresse</dt>
+                        <dd class="col-sm-8">@(Model.Adresse ?? "Non renseignée")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTIQUES -->
+        <div class="col-md-8 mb-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-success text-white shadow">
+                        <div class="card-body text-center">
+                            <i class="bi bi-cart-check fs-1"></i>
+                            <h3 class="mb-0">@nbCommandes</h3>
+                            <small>Commande(s)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-info text-white shadow">
+                        <div class="card-body text-center">
+                            <i class="bi bi-cash-stack fs-1"></i>
+                            <h4 class="mb-0">@montantTotal.ToString("N0")</h4>
+                            <small>MAD Total</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-warning text-dark shadow">
+                        <div class="card-body text-center">
+                            <i class="bi bi-calendar-check fs-1"></i>
+                            <h5 class="mb-0">
+                                @if (derniereCommande != null)
+                                {
+                                    @derniereCommande.DateCommande.ToString("dd/MM/yy")
+                                }
+                                else
+                                {
+                                    <span>Aucune</span>
+                                }
+                            </h5>
+                            <small>Dernière commande</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUITS LES PLUS COMMANDÉS -->
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-box-seam"></i> Top 10 Produits commandés
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Produit</th>
+                                <th class="text-center">Qté totale</th>
+                                <th class="text-end">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (produitsCommandes != null && produitsCommandes.Any())
+                            {
+                                foreach (var item in produitsCommandes)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (item.Produit != null)
+                                            {
+                                                <strong>@item.Produit.Nom</strong>
+                                                <br><small class="text-muted">@item.Produit.Reference</small>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-primary">@item.QuantiteTotale</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-success">
+                                            @(((decimal)item.MontantTotal).ToString("N2")) MAD
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        Aucun produit commandé
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORIQUE DES COMMANDES -->
+    <div class="card shadow mt-4">
+        <div class="card-header bg-secondary text-white">
+            <i class="bi bi-clock-history"></i> Historique des commandes
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° Commande</th>
+                        <th>Date</th>
+                        <th>Nb Produits</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cmd in Model.CommandesFournisseurs.OrderByDescending(c => c.DateCommande))
+                    {
+                        var montant = cmd.DetailsCommandeFournisseurs.Sum(d => d.QuantiteCommandee * d.PrixAchat);
+                        <tr>
+                            <td><strong>#@cmd.Id</strong></td>
+                            <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge bg-info">@cmd.DetailsCommandeFournisseurs.Count produit(s)</span>
+                            </td>
+                            <td class="fw-bold">@montant.ToString("N2") MAD</td>
+                            <td>
+                                @switch (cmd.Statut)
+                                {
+                                    case "Livrée":
+                                        <span class="badge bg-success">@cmd.Statut</span>
+                                        break;
+                                    case "En attente":
+                                        <span class="badge bg-warning text-dark">@cmd.Statut</span>
+                                        break;
+                                    case "En cours":
+                                        <span class="badge bg-info">@cmd.Statut</span>
+                                        break;
+                                    case "Annulée":
+                                        <span class="badge bg-danger">@cmd.Statut</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@cmd.Statut</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                <a href="/CommandesFournisseur/Details/@cmd.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!Model.CommandesFournisseurs.Any())
+            {
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p>Aucune commande pour ce fournisseur</p>
+                    <a href="/CommandesFournisseur/Create?fournisseurId=@Model.Id" class="btn btn-success">
+                        <i class="bi bi-cart-plus"></i> Créer une commande
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,152 @@
+@{
+    ViewData["Title"] = "Paiement par Carte (Simulation)";
+    var items = ViewBag.Items as List<ParapharmacieApp.Models.PanierItem>;
+    decimal total = ViewBag.Total;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- ALERTE MODE SIMULATION -->
+            <div class="alert alert-warning mb-4">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Mode Simulation</strong> - Aucun paiement réel ne sera effectué.
+            </div>
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-x-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- FORMULAIRE DE CARTE -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-credit-card"></i> Paiement Sécurisé
+                </div>
+                <div class="card-body">
+                    <!-- RÉCAPITULATIF -->
+                    <div class="bg-light rounded p-3 mb-4">
+                        <h6 class="mb-2">Récapitulatif de la commande</h6>
+                        @if (items != null)
+                        {
+                            @foreach (var item in items)
+                            {
+                                <div class="d-flex justify-content-between small">
+                                    <span>@item.Produit.Nom x @item.Quantite</span>
+                                    <span>@((item.Quantite * (item.PrixUnit ?? item.Produit.Prix)).ToString("N2")) MAD</span>
+                                </div>
+                            }
+                        }
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Total à payer</span>
+                            <span class="text-primary fs-5">@total.ToString("N2") MAD</span>
+                        </div>
+                    </div>
+
+                    <form method="post" asp-action="SimulerPaiement" id="paymentForm">
+                        <!-- NUMÉRO DE CARTE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Numéro de carte</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-credit-card"></i></span>
+                                <input type="text" name="numeroCarte" id="numeroCarte" class="form-control" 
+                                       placeholder="4242 4242 4242 4242" maxlength="19" required
+                                       pattern="[0-9\s]{13,19}">
+                            </div>
+                            <small class="text-muted">Utilisez <code>4242 4242 4242 4242</code> pour un paiement réussi</small>
+                        </div>
+
+                        <div class="row">
+                            <!-- DATE D'EXPIRATION -->
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-semibold">Date d'expiration</label>
+                                <input type="text" class="form-control" placeholder="MM/AA" maxlength="5" required
+                                       pattern="[0-9]{2}/[0-9]{2}">
+                            </div>
+                            <!-- CVC -->
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-semibold">CVC</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="123" maxlength="4" required
+                                           pattern="[0-9]{3,4}">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NOM SUR LA CARTE -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Nom sur la carte</label>
+                            <input type="text" class="form-control" placeholder="JEAN DUPONT" required>
+                        </div>
+
+                        <!-- BOUTON PAYER -->
+                        <button type="submit" class="btn btn-success btn-lg w-100" id="btnPayer">
+                            <i class="bi bi-lock"></i> Payer @total.ToString("N2") MAD
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a href="/Panier/Checkout" class="text-muted">
+                            <i class="bi bi-arrow-left"></i> Retour au checkout
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-center text-muted small">
+                    <i class="bi bi-shield-check"></i> Paiement sécurisé - Mode Simulation
+                </div>
+            </div>
+
+            <!-- CARTES DE TEST -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <i class="bi bi-info-circle"></i> Cartes de test
+                </div>
+                <div class="card-body small">
+                    <table class="table table-sm mb-0">
+                        <tr class="table-success">
+                            <td><code>4242 4242 4242 4242</code></td>
+                            <td>? Paiement réussi</td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td><code>4000 0000 0000 0002</code></td>
+                            <td>? Carte refusée</td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td><code>4000 0000 0000 9995</code></td>
+                            <td>? Fonds insuffisants</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Formatage automatique du numéro de carte
+        document.getElementById('numeroCarte').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formatted = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += ' ';
+                }
+                formatted += value[i];
+            }
+            e.target.value = formatted;
+        });
+
+        // Animation du bouton lors du paiement
+        document.getElementById('paymentForm').addEventListener('submit', function() {
+            const btn = document.getElementById('btnPayer');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Traitement en cours...';
+        });
+    </script>
+}

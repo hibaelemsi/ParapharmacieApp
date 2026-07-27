@@ -1,0 +1,247 @@
+@model IEnumerable<ParapharmacieApp.Models.CommandesFournisseur>
+
+@{
+    ViewData["Title"] = "Commandes Fournisseurs";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-cart"></i> Commandes Fournisseurs
+        </h2>
+        <div>
+            <a href="/Fournisseurs" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-truck"></i> Gérer Fournisseurs
+            </a>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nouvelle Commande
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-x-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- STATISTIQUES -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h3 class="mb-0 text-primary">@ViewBag.TotalCommandes</h3>
+                    <small class="text-muted">Total Commandes</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h3 class="mb-0 text-warning">@ViewBag.EnAttente</h3>
+                    <small class="text-muted">En Attente</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h3 class="mb-0 text-success">@ViewBag.Livrees</h3>
+                    <small class="text-muted">Livrées</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h3 class="mb-0 text-danger">@ViewBag.Annulees</h3>
+                    <small class="text-muted">Annulées</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRES -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Fournisseur</label>
+                    <select name="fournisseurId" class="form-select">
+                        <option value="">-- Tous --</option>
+                        @foreach (var f in (List<ParapharmacieApp.Models.Fournisseur>)ViewBag.Fournisseurs)
+                        {
+                            var isSelected = ViewBag.FournisseurId != null && (int)ViewBag.FournisseurId == f.Id;
+                            <option value="@f.Id" selected="@isSelected">@f.Nom</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Statut</label>
+                    <select name="statut" class="form-select">
+                        <option value="">-- Tous --</option>
+                        <option value="En attente" selected="@(ViewBag.Statut == "En attente")">En attente</option>
+                        <option value="Livrée" selected="@(ViewBag.Statut == "Livrée")">Livrée</option>
+                        <option value="Annulée" selected="@(ViewBag.Statut == "Annulée")">Annulée</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                    <a href="/CommandesFournisseur" class="btn btn-outline-secondary">Réinitialiser</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLEAU DES COMMANDES -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Fournisseur</th>
+                            <th>Produits</th>
+                            <th>Total</th>
+                            <th>Statut</th>
+                            <th style="width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cmd in Model)
+                        {
+                            var total = cmd.DetailsCommandeFournisseurs.Sum(d => d.QuantiteCommandee * d.PrixAchat);
+                            <tr id="row-@cmd.Id">
+                                <td><strong>#@cmd.Id</strong></td>
+                                <td>@cmd.DateCommande.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@cmd.Fournisseur.Nom</td>
+                                <td>
+                                    <span class="badge bg-secondary">@cmd.DetailsCommandeFournisseurs.Count produit(s)</span>
+                                </td>
+                                <td class="fw-bold">@total.ToString("N2") MAD</td>
+                                <td>
+                                    @if (cmd.Statut == "En attente")
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-hourglass-split"></i> En attente
+                                        </span>
+                                    }
+                                    else if (cmd.Statut == "Livrée")
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Livrée
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i> Annulée
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@cmd.Id" class="btn btn-info text-white" title="Détails">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (cmd.Statut == "En attente")
+                                        {
+                                            <button class="btn btn-success" onclick="updateStatut(@cmd.Id, 'Livrée')" title="Marquer comme livrée">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                            <button class="btn btn-danger" onclick="updateStatut(@cmd.Id, 'Annulée')" title="Annuler">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        }
+                                        <a asp-action="Delete" asp-route-id="@cmd.Id" class="btn btn-outline-danger" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info mt-4 text-center">
+            <i class="bi bi-info-circle"></i> Aucune commande trouvée.
+        </div>
+    }
+
+    <!-- PAGINATION -->
+    @if (totalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" href="/CommandesFournisseur?page=@(currentPage - 1)">Précédent</a>
+                </li>
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="/CommandesFournisseur?page=@i">@i</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                    <a class="page-link" href="/CommandesFournisseur?page=@(currentPage + 1)">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast" role="alert">
+        <div class="toast-header">
+            <i class="bi bi-check-circle text-success me-2"></i>
+            <strong class="me-auto">Commande</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatut(id, statut) {
+            if (!confirm(`Voulez-vous vraiment marquer cette commande comme "${statut}" ?`)) return;
+
+            fetch('/CommandesFournisseur/UpdateStatut', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${id}&statut=${statut}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('toastMessage').textContent = data.message;
+                    new bootstrap.Toast(document.getElementById('toast')).show();
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    </script>
+}

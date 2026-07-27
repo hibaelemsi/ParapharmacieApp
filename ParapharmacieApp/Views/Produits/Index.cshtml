@@ -1,0 +1,166 @@
+﻿@model IEnumerable<ParapharmacieApp.Models.Produit>
+
+@{
+    ViewData["Title"] = "Liste des Produits";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalItems = ViewBag.TotalItems;
+    string? search = ViewBag.Search;
+}
+
+
+<h2 class="text-primary">Liste des Produits</h2>
+
+<!-- MESSAGES DE SUCCÈS/ERREUR -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- BARRE DE RECHERCHE -->
+<form method="get" class="mb-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Rechercher par nom ou catégorie..." value="@search" />
+                <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+                @if (!string.IsNullOrEmpty(search))
+                {
+                    <a href="/Produits" class="btn btn-outline-secondary">Réinitialiser</a>
+                }
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Ajouter un produit
+        </a>
+        <a asp-action="Stock" class="btn btn-success">
+            <i class="bi bi-box-seam"></i> Gestion des Stocks
+        </a>
+    </div>
+    <span class="text-muted">@totalItems produit(s) trouvé(s)</span>
+</div>
+
+<table class="table table-bordered table-striped text-center align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Image</th>
+            <th>Nom</th>
+            <th>Référence</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Catégorie</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <!-- Image miniature -->
+                <td style="width: 90px;">
+                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                    {
+                        <img src="@item.ImagePath" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <span class="text-muted">Aucune image</span>
+                    }
+                </td>
+
+                <td>@item.Nom</td>
+                <td>@item.Reference</td>
+                <td>@item.Prix.ToString("0.00") MAD</td>
+
+                <!-- Stock avec badge -->
+                <td>
+                    @if (item.QuantiteEnStock < 5)
+                    {
+                        <span class="badge bg-danger">@item.QuantiteEnStock (Faible)</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">@item.QuantiteEnStock</span>
+                    }
+                </td>
+
+                <!-- Nom de la catégorie -->
+                <td>
+                    @item.Categorie?.Nom
+                </td>
+
+                <!-- Actions -->
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm text-white">
+                        <i class="bi bi-info-circle"></i> Détails
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- PAGINATION -->
+@if (totalPages > 1)
+{
+    <nav aria-label="Pagination des produits">
+        <ul class="pagination justify-content-center">
+            <!-- Bouton Précédent -->
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                <a class="page-link" href="/Produits?page=@(currentPage - 1)@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">
+                    <i class="bi bi-chevron-left"></i> Précédent
+                </a>
+            </li>
+            
+            <!-- Numéros de pages -->
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                @if (i == 1 || i == totalPages || (i >= currentPage - 2 && i <= currentPage + 2))
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" href="/Produits?page=@i@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">@i</a>
+                    </li>
+                }
+                else if (i == currentPage - 3 || i == currentPage + 3)
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                }
+            }
+            
+            <!-- Bouton Suivant -->
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                <a class="page-link" href="/Produits?page=@(currentPage + 1)@(!string.IsNullOrEmpty(search) ? $"&search={search}" : "")">
+                    Suivant <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    
+    <p class="text-center text-muted">
+        Page @currentPage sur @totalPages
+    </p>
+}

@@ -1,0 +1,67 @@
+@model ParapharmacieApp.Models.Client
+
+@{
+    ViewData["Title"] = "Modifier Client";
+}
+
+<div class="container">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-pencil"></i> Modifier Client
+    </h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="Id" />
+                        <div asp-validation-summary="All" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Nom" class="form-label fw-semibold">Nom complet *</label>
+                            <input asp-for="Nom" class="form-control" />
+                            <span asp-validation-for="Nom" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Telephone" class="form-label fw-semibold">Téléphone</label>
+                            <input asp-for="Telephone" class="form-control" />
+                            <span asp-validation-for="Telephone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Adresse" class="form-label fw-semibold">Adresse</label>
+                            <textarea asp-for="Adresse" class="form-control" rows="2"></textarea>
+                            <span asp-validation-for="Adresse" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PointsFidelite" class="form-label fw-semibold">Points Fidélité</label>
+                            <input asp-for="PointsFidelite" type="number" class="form-control" min="0" />
+                            <span asp-validation-for="PointsFidelite" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-lg"></i> Enregistrer
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

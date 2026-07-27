@@ -1,0 +1,21 @@
+@model ParapharmacieApp.Models.Category
+@{
+    ViewData["Title"] = "Modifier la Catégorie";
+}
+
+<h2 class="text-primary mb-4">Modifier la Catégorie</h2>
+
+<form asp-action="Edit" method="post" class="mb-4">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group mb-3">
+        <label asp-for="Nom" class="control-label">Nom de la catégorie</label>
+        <input asp-for="Nom" class="form-control" />
+        <span asp-validation-for="Nom" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Retour</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
